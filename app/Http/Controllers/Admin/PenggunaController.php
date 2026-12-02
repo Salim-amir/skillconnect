@@ -2,39 +2,61 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\User;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class PenggunaController extends Controller
 {
     /**
+     * Menampilkan daftar pengguna dengan dukungan pencarian nama lengkap.
+     */
+    public function index(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+        $isSearchActive = mb_strlen($search) >= 3;
+
+        $users = User::with('skills')
+            ->when($isSearchActive, function ($query) use ($search) {
+                $query->where('name', 'like', '%'.$search.'%');
+            })
+            ->paginate(8)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('admin.partials.pengguna-table', compact('users', 'search', 'isSearchActive'));
+        }
+
+        return view('admin.pengguna', compact('users', 'search', 'isSearchActive'));
+    }
+
+    /**
      * Menyimpan pengguna baru.
      */
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|string|email|max:255|unique:users,email',
-            'role'     => 'required|in:admin,member,creator',
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email',
+            'role' => 'required|in:admin,member,creator',
             'password' => 'required|string|min:8',
         ], [
-            'name.required'      => 'Nama wajib diisi.',
-            'name.max'           => 'Nama maksimal 255 karakter.',
-            'email.required'     => 'Email wajib diisi.',
-            'email.email'        => 'Format email tidak valid.',
-            'email.unique'       => 'Email ini sudah terdaftar.',
-            'role.required'      => 'Role wajib dipilih.',
-            'role.in'            => 'Role tidak valid.',
-            'password.required'  => 'Password wajib diisi.',
-            'password.min'       => 'Password minimal harus 8 karakter.',
+            'name.required' => 'Nama wajib diisi.',
+            'name.max' => 'Nama maksimal 255 karakter.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah terdaftar.',
+            'role.required' => 'Role wajib dipilih.',
+            'role.in' => 'Role tidak valid.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal harus 8 karakter.',
         ]);
 
         User::create([
-            'name'     => $validated['name'],
-            'email'    => $validated['email'],
-            'role'     => $validated['role'],
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
             'password' => Hash::make($validated['password']),
         ]);
 
@@ -52,7 +74,7 @@ class PenggunaController extends Controller
             'role' => 'required|in:admin,member,creator',
         ], [
             'role.required' => 'Role wajib dipilih.',
-            'role.in'       => 'Role tidak valid.',
+            'role.in' => 'Role tidak valid.',
         ]);
 
         // Admin hanya boleh mengubah role pengguna

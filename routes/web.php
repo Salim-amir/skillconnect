@@ -102,11 +102,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
 
-    Route::get('/pengguna', function () {
-        $users = User::with('skills')->paginate(8)->withQueryString();
-
-        return view('admin.pengguna', compact('users'));
-    })->name('pengguna');
+    Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna');
 
     Route::post('/pengguna', [PenggunaController::class, 'store'])->name('pengguna.store');
     Route::put('/pengguna/{id}', [PenggunaController::class, 'update'])->name('pengguna.update');
@@ -210,11 +206,7 @@ Route::post('/midtrans/callback', [PaymentController::class, 'webhook'])->name('
 
 Route::middleware(['auth', 'admin'])->group(function () {
 
-    Route::get('/pengguna', function () {
-        $users = User::with('skills')->paginate(8)->withQueryString();
-
-        return view('admin.pengguna', compact('users'));
-    })->name('pengguna');
+    Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna');
 
     Route::post('/pengguna', [PenggunaController::class, 'store'])->name('pengguna.store');
     Route::put('/pengguna/{id}', [PenggunaController::class, 'update'])->name('pengguna.update');

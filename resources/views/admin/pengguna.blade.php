@@ -869,6 +869,113 @@ a.page-btn:hover {
         padding: 16px 18px;
     }
 }
+
+/* ===== SEARCH BAR ===== */
+.search-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+.search-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+}
+.search-input-wrap svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8f9bd8;
+    pointer-events: none;
+}
+.search-input {
+    width: 100%;
+    padding: 11px 16px 11px 42px;
+    border-radius: 12px;
+    border: 1.5px solid #e0e3fa;
+    background: #fff;
+    color: #1c2766;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    transition: border-color .2s, box-shadow .2s;
+}
+.search-input::placeholder {
+    color: #9aa2cc;
+    font-weight: 500;
+}
+.search-input:focus {
+    outline: none;
+    border-color: #7b6cf6;
+    box-shadow: 0 0 0 3px rgba(123, 108, 246, .15);
+}
+.search-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.search-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    white-space: nowrap;
+}
+.empty-state-cell {
+    text-align: center !important;
+    padding: 36px 20px !important;
+    color: #8f9bd8;
+    font-weight: 600;
+    font-size: 14px;
+}
+.search-hint {
+    margin: -10px 0 16px 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #7b6cf6;
+    min-height: 18px;
+}
+.search-hint.muted {
+    color: #8f9bd8;
+}
+#penggunaTableCard.is-loading {
+    opacity: .6;
+    transition: opacity .15s ease;
+}
+
+@media (max-width: 768px) {
+    .search-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .search-input-wrap {
+        min-width: 0;
+    }
+    .search-actions {
+        width: 100%;
+    }
+    .search-actions .btn {
+        flex: 1;
+        justify-content: center;
+    }
+    .data-table tbody tr.empty-row {
+        padding: 24px 16px;
+        text-align: center;
+    }
+    .data-table tbody td.empty-state-cell {
+        display: block;
+        border-bottom: none;
+        padding: 0 !important;
+        text-align: center;
+    }
+    .data-table tbody td.empty-state-cell::before {
+        display: none;
+    }
+}
 </style>
 </head>
 <body>
@@ -923,115 +1030,40 @@ a.page-btn:hover {
             </div>
         @endif
 
-        <div class="card">
-            <div class="table-responsive">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Nama Lengkap</th>
-                            <th>Alamat Email</th>
-                            <th>Role</th>
-                            <th>Tanggal Bergabung</th>
-                            <th>Aksi</th>
-
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($users as $i => $user)
-                        <tr>
-                            <td data-label="ID" style="color: #8f9bd8; font-weight: 600;">#{{ $users->firstItem() + $i }}</td>
-                            <td data-label="Nama Lengkap" style="font-weight: 700; color: #1c2766;">{{ $user->name }}</td>
-                            <td data-label="Alamat Email">{{ $user->email }}</td>
-                            <td data-label="Role">
-                                @if($user->role === 'admin')
-                                    <span class="badge admin">Admin</span>
-                                @elseif($user->role === 'creator')
-                                    <span class="badge creator">Creator</span>
-                                @else
-                                    <span class="badge member">Member</span>
-                                @endif
-                            </td>
-                            
-                            <td data-label="Bergabung" style="color: #8f9bd8;">
-                                {{ $user->created_at->format('d M Y') }}
-                            </td>
-                            <td data-label="Aksi">
-                                @php
-                                    $userSkillsData = $user->skills->map(function ($s) {
-                                        return [
-                                            'nama_skill' => $s->nama_skill,
-                                            'tingkat_keahlian' => $s->pivot->tingkat_keahlian ?? 'Beginner',
-                                        ];
-                                    })->values();
-                                @endphp
-
-                                <div class="action-buttons">
-                                    @if($user->id !== Auth::id())
-                                    <button type="button" class="action-link view"
-                                        onclick="openViewModal(this)"
-                                        data-name="{{ $user->name }}"
-                                        data-email="{{ $user->email }}"
-                                        data-role="{{ $user->role }}"
-                                        data-foto="{{ $user->foto_profil ? asset('storage/' . $user->foto_profil) : '' }}"
-                                        data-cv="{{ $user->cv_path ?? '' }}"
-                                        data-portofolio="{{ $user->portofolio ?? '' }}"
-                                        data-skills='@json($userSkillsData)'>View</button>
-                                    @endif
-
-                                    @if($user->id !== Auth::id())
-                                    <button type="button" class="action-link edit"
-                                        onclick="openEditModal(this)"
-                                        data-id="{{ $user->id }}"
-                                        data-name="{{ $user->name }}"
-                                        data-email="{{ $user->email }}"
-                                        data-role="{{ $user->role }}">Edit Role</button>
-                                    @endif
-
-                                    @if(strtolower($user->role) !== 'admin' && $user->id !== Auth::id())
-                                        <button type="button" class="action-link delete"
-                                            onclick="openDeleteModal(this)"
-                                            data-id="{{ $user->id }}"
-                                            data-name="{{ $user->name }}"
-                                            data-email="{{ $user->email }}"
-                                            data-url="{{ route('pengguna.destroy', $user->id) }}">Hapus</button>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+        <form method="GET" action="{{ url()->current() }}" class="search-bar" id="penggunaSearchForm" role="search">
+            <div class="search-input-wrap">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input
+                    type="text"
+                    name="search"
+                    id="penggunaSearchInput"
+                    class="search-input"
+                    value="{{ $search ?? '' }}"
+                    placeholder="Cari nama lengkap pengguna (min. 3 huruf)..."
+                    aria-label="Cari nama lengkap pengguna"
+                    autocomplete="off"
+                >
             </div>
-
-            @if($users->hasPages())
-            <div class="pagination-bar">
-                <div class="pagination-info">
-                    Menampilkan {{ $users->firstItem() }}&ndash;{{ $users->lastItem() }} dari {{ $users->total() }} pengguna
-                </div>
-                <div class="pagination-controls">
-                    @if($users->onFirstPage())
-                        <span class="page-btn disabled">&laquo; Sebelumnya</span>
-                    @else
-                        <a href="{{ $users->previousPageUrl() }}" class="page-btn">&laquo; Sebelumnya</a>
-                    @endif
-
-                    @for($p = 1; $p <= $users->lastPage(); $p++)
-                        @if($p == $users->currentPage())
-                            <span class="page-btn active">{{ $p }}</span>
-                        @else
-                            <a href="{{ $users->url($p) }}" class="page-btn">{{ $p }}</a>
-                        @endif
-                    @endfor
-
-                    @if($users->hasMorePages())
-                        <a href="{{ $users->nextPageUrl() }}" class="page-btn">Berikutnya &raquo;</a>
-                    @else
-                        <span class="page-btn disabled">Berikutnya &raquo;</span>
-                    @endif
-                </div>
+            <div class="search-actions">
+                <button type="submit" class="btn pri">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    Cari
+                </button>
+                <a href="{{ url()->current() }}" id="penggunaSearchReset" class="btn ghost" style="{{ !empty($isSearchActive) ? '' : 'display:none;' }}">Reset</a>
             </div>
+        </form>
+        <div id="searchHint" class="search-hint muted" aria-live="polite">
+            @if(!empty($search) && empty($isSearchActive))
+                Ketik minimal 3 huruf untuk pencarian otomatis.
             @endif
+        </div>
+
+        <div class="card" id="penggunaTableCard">
+            @include('admin.partials.pengguna-table')
         </div>
 
     </main>
@@ -1366,6 +1398,109 @@ a.page-btn:hover {
                 document.body.style.overflow = 'hidden';
             @endif
         @endif
+
+        // ===== LIVE SEARCH OTOMATIS (MINIMAL 3 HURUF) =====
+        (function initLiveUserSearch() {
+            const searchForm = document.getElementById('penggunaSearchForm');
+            const searchInput = document.getElementById('penggunaSearchInput');
+            const searchReset = document.getElementById('penggunaSearchReset');
+            const searchHint = document.getElementById('searchHint');
+            const tableCard = document.getElementById('penggunaTableCard');
+
+            if (!searchForm || !searchInput || !tableCard) return;
+
+            const baseUrl = searchForm.getAttribute('action');
+            let debounceTimer = null;
+            let activeController = null;
+            let lastFetchedQuery = searchInput.value.trim().length >= 3 ? searchInput.value.trim() : '';
+
+            function setHint(text, isMuted = true) {
+                if (!searchHint) return;
+                searchHint.textContent = text;
+                searchHint.classList.toggle('muted', isMuted);
+            }
+
+            async function fetchUsers(query) {
+                if (activeController) {
+                    activeController.abort();
+                }
+                activeController = new AbortController();
+
+                const targetUrl = query ? baseUrl + '?search=' + encodeURIComponent(query) : baseUrl;
+
+                tableCard.classList.add('is-loading');
+                setHint(query ? 'Mencari "' + query + '"...' : 'Memuat seluruh pengguna...', false);
+
+                try {
+                    const response = await fetch(targetUrl, {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'text/html'
+                        },
+                        signal: activeController.signal
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Gagal memuat data pengguna');
+                    }
+
+                    const html = await response.text();
+                    tableCard.innerHTML = html;
+                    lastFetchedQuery = query;
+
+                    if (searchReset) {
+                        searchReset.style.display = query ? '' : 'none';
+                    }
+
+                    window.history.replaceState({}, '', targetUrl);
+                    setHint('', true);
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        setHint('Terjadi kesalahan saat mencari. Coba klik tombol Cari.', false);
+                    }
+                } finally {
+                    tableCard.classList.remove('is-loading');
+                }
+            }
+
+            searchInput.addEventListener('input', function () {
+                const value = searchInput.value.trim();
+                clearTimeout(debounceTimer);
+
+                if (value.length === 0) {
+                    setHint('', true);
+                    if (lastFetchedQuery !== '') {
+                        debounceTimer = setTimeout(() => fetchUsers(''), 200);
+                    }
+                    return;
+                }
+
+                if (value.length < 3) {
+                    setHint('Ketik minimal 3 huruf untuk pencarian otomatis (' + value.length + '/3).', true);
+                    return;
+                }
+
+                debounceTimer = setTimeout(function () {
+                    if (value !== lastFetchedQuery) {
+                        fetchUsers(value);
+                    }
+                }, 280);
+            });
+
+            searchForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const value = searchInput.value.trim();
+
+                if (value.length > 0 && value.length < 3) {
+                    setHint('Ketik minimal 3 huruf untuk melakukan pencarian nama lengkap.', false);
+                    searchInput.focus();
+                    return;
+                }
+
+                clearTimeout(debounceTimer);
+                fetchUsers(value);
+            });
+        })();
     </script>
 
 </body>
