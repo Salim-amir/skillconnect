@@ -2892,9 +2892,9 @@
 
                 var lOr = document.getElementById('loginOrDivider');
                 var lG = document.getElementById('loginGoogleLink');
-                if (lOr) lOr.style.display = isA ? 'none' : 'flex';
+                if (lOr) lOr.style.display = 'flex';
                 if (lG) {
-                    lG.style.display = isA ? 'none' : 'flex';
+                    lG.style.display = 'flex';
                     lG.href = "{{ route('google.login') }}?role=" + currentRole;
                 }
                 var lGT = document.getElementById('loginGoogleText');

@@ -119,9 +119,9 @@ class AuthController extends Controller
                 $request->session()->regenerateToken();
 
                 $roleLabels = [
-                    'admin'   => 'Administrator',
+                    'admin' => 'Administrator',
                     'creator' => 'Creator',
-                    'member'  => 'Member',
+                    'member' => 'Member',
                 ];
 
                 $actualRoleLabel = $roleLabels[$user->role] ?? ucfirst($user->role);
@@ -129,16 +129,16 @@ class AuthController extends Controller
                 if ($user->role === 'admin') {
                     $errorMessage = 'Akun ini adalah Administrator. Silakan gunakan tab Admin untuk masuk.';
                 } else {
-                    $errorMessage = 'Akun ini terdaftar sebagai ' . $actualRoleLabel . '. Silakan gunakan tab ' . $actualRoleLabel . ' untuk masuk.';
+                    $errorMessage = 'Akun ini terdaftar sebagai '.$actualRoleLabel.'. Silakan gunakan tab '.$actualRoleLabel.' untuk masuk.';
                 }
 
-                return redirect('/?role=' . $requestedRole . '#masuk')
+                return redirect('/?role='.$requestedRole.'#masuk')
                     ->withErrors(['email' => $errorMessage])
                     ->withInput($request->only('email', 'login_role'));
             }
 
-            // Pastikan email sudah terverifikasi sebelum masuk
-            if (!$user->hasVerifiedEmail()) {
+            // Pastikan email sudah terverifikasi sebelum masuk (kecuali akun admin utama)
+            if (! $user->isEmailVerificationExempt() && ! $user->hasVerifiedEmail()) {
                 $unverifiedEmail = $user->email;
                 $verificationUrl = URL::temporarySignedRoute(
                     'verification.verify',
@@ -150,7 +150,7 @@ class AuthController extends Controller
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
-                $redirect = redirect('/?role=' . $requestedRole . '#masuk')
+                $redirect = redirect('/?role='.$requestedRole.'#masuk')
                     ->withErrors(['email' => 'Email Anda belum diverifikasi. Silakan klik tautan verifikasi yang dikirim ke email @gmail.com Anda.'])
                     ->with('unverified_email', $unverifiedEmail)
                     ->withInput($request->only('email', 'login_role'));
@@ -189,11 +189,11 @@ class AuthController extends Controller
     {
         $user = User::findOrFail($id);
 
-        if (!hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
+        if (! hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
             return redirect('/#masuk')->withErrors(['email' => 'Tautan verifikasi email tidak valid atau sudah kedaluwarsa.']);
         }
 
-        if (!$user->hasVerifiedEmail()) {
+        if (! $user->hasVerifiedEmail()) {
             $user->markEmailAsVerified();
         }
 
@@ -209,7 +209,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user) {
+        if (! $user) {
             return redirect('/#masuk')->withErrors(['email' => 'Alamat email tidak ditemukan.']);
         }
 
