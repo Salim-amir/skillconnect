@@ -20,11 +20,18 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+html {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 body {
     background: linear-gradient(180deg, #eef0ff, #f4f1ff 50%, #eaf1ff);
     color: var(--ink);
     font-family: 'Nunito', system-ui, sans-serif;
     line-height: 1.6;
+    width: 100%;
+    max-width: 100%;
     overflow-x: hidden;
     display: flex;
     min-height: 100vh;
@@ -125,10 +132,40 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 /* ===== MAIN CONTENT ===== */
 .main-content {
     flex: 1;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
     margin-left: 280px;
     padding: 30px 40px;
     display: flex;
     flex-direction: column;
+}
+
+.mobile-breadcrumb {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+.mobile-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1.5px solid var(--line);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(80,70,200,.08);
+    transition: all .2s;
+}
+.mobile-back-btn:active {
+    transform: scale(0.97);
+    background: #f4f6ff;
 }
 
 .top-bar {
@@ -163,8 +200,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 /* Grid Layout */
 .detail-grid {
     display: grid;
-    grid-template-columns: 1.4fr 1.25fr;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.25fr);
     gap: 28px;
+    align-items: start;
+    width: 100%;
+}
+.detail-grid > * {
+    min-width: 0;
 }
 
 .card {
@@ -174,11 +216,16 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
     box-shadow: 0 10px 32px -16px rgba(80,70,200,.25);
     padding: 30px;
     position: relative;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
 }
 
 .project-hero-badge {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px 10px;
     align-items: center;
     margin-bottom: 14px;
 }
@@ -202,10 +249,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 
 .project-title-large {
     font-family: 'Fredoka', sans-serif;
-    font-size: 30px;
+    font-size: clamp(22px, 5vw, 30px);
     color: var(--ink);
     margin-bottom: 18px;
     line-height: 1.3;
+    overflow-wrap: break-word;
+    word-break: break-word;
 }
 
 .creator-card {
@@ -217,6 +266,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
     border-radius: 14px;
     padding: 16px 20px;
     margin-bottom: 24px;
+    min-width: 0;
+    max-width: 100%;
 }
 .creator-avatar {
     width: 48px;
@@ -230,6 +281,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
+}
+.creator-meta {
+    min-width: 0;
+    flex: 1;
+}
+.creator-email {
+    font-size: 13px;
+    color: var(--mute);
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .section-label {
@@ -247,6 +309,56 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
     line-height: 1.7;
     white-space: pre-line;
     margin-bottom: 24px;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 12px 16px;
+    background: #f8f9ff;
+    border: 1px solid #edf0ff;
+    border-radius: 12px;
+    margin-bottom: 8px;
+}
+.member-row-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 170px;
+}
+.member-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #00a651;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+.member-info {
+    min-width: 0;
+    flex: 1;
+}
+.member-name {
+    font-weight: 700;
+    font-size: 14.5px;
+    color: var(--ink);
+    overflow-wrap: break-word;
+}
+.member-role {
+    font-size: 12px;
+    color: var(--mute);
+    overflow-wrap: break-word;
 }
 
 .skills-wrapper {
@@ -412,42 +524,141 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
     border-radius: 8px;
     font-size: 12px;
     font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .badge-status.Diterima { background: #e5ffe8; color: #008736; }
 .badge-status.Ditolak { background: #ffe8ec; color: #d80044; }
 .badge-status.Pending { background: #fff8e5; color: #b37400; }
 
+.escrow-box {
+    margin-top: 24px;
+    padding: 20px 22px;
+    background: #ffffff;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 4px 14px -6px rgba(80,70,200,.08);
+    max-width: 100%;
+}
+.escrow-amount {
+    font-size: clamp(20px, 5vw, 24px);
+    font-weight: 800;
+    font-family: 'Fredoka', sans-serif;
+    color: var(--ink);
+}
+.escrow-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 20px;
+    max-width: 100%;
+    line-height: 1.4;
+}
+.project-action-links {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.task-locked-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    color: #64748b;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
 @media(max-width: 992px) {
-    .detail-grid { grid-template-columns: 1fr; }
+    .detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
     .main-content {
         margin-left: 0 !important;
         padding: 16px !important;
         padding-top: 76px !important;
         width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
         box-sizing: border-box !important;
     }
     .top-bar { display: none !important; }
+    .mobile-breadcrumb { display: flex; }
 }
 
 @media(max-width: 600px) {
-    .candidate-item {
-        flex-direction: column;
-        align-items: flex-start;
+    .main-content {
+        padding: 12px !important;
+        padding-top: 72px !important;
+    }
+    .card {
+        padding: 18px 16px;
+        border-radius: 16px;
+    }
+    .creator-card {
+        padding: 14px;
         gap: 12px;
+        margin-bottom: 20px;
     }
-    .candidate-actions {
+    .creator-avatar {
+        width: 42px;
+        height: 42px;
+        font-size: 18px;
+    }
+    .member-row {
+        padding: 10px 12px;
+    }
+    .escrow-box {
+        padding: 16px 14px;
+    }
+    #btnBayarSekarang {
         width: 100%;
-        display: flex;
-        gap: 8px;
-    }
-    .candidate-actions form,
-    .candidate-actions button {
-        flex: 1;
-        text-align: center;
         justify-content: center;
     }
-    .detail-card {
-        padding: 18px;
+    .project-action-links {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .project-action-links > a {
+        width: 100%;
+        justify-content: center;
+    }
+    .candidate-item-card {
+        padding: 16px 14px;
+    }
+    .candidate-top {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .action-decision-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .action-decision-bar > div:last-child {
+        width: 100%;
+        display: flex;
+    }
+    .action-decision-bar form {
+        flex: 1;
+        display: flex !important;
+    }
+    .action-decision-bar .btn-action {
+        width: 100%;
+        text-align: center;
+    }
+    #apply_cv_wrapper {
+        padding: 11px 13px !important;
     }
 }
 </style>
@@ -479,7 +690,16 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
             </a>
         </header>
 
-
+        <!-- MOBILE NAVIGATION HEADER -->
+        <div class="mobile-breadcrumb">
+            <a href="{{ route('proyek') }}" class="mobile-back-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                Kembali ke Proyek
+            </a>
+            <span style="font-size: 12.5px; font-weight: 700; color: var(--mute);">
+                {{ auth()->check() && (auth()->user()->role === 'creator' || auth()->user()->role === 'admin') ? 'Detail & Kandidat' : 'Detail Proyek' }}
+            </span>
+        </div>
 
         <div class="detail-grid">
 
@@ -494,10 +714,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 
                 <div class="creator-card">
                     <div class="creator-avatar">{{ substr($project->creator->name ?? 'C', 0, 1) }}</div>
-                    <div>
+                    <div class="creator-meta">
                         <div style="font-size: 11.5px; font-weight: 700; color: #7b6cf6; text-transform: uppercase;">Creator Proyek</div>
-                        <div style="font-weight: 700; color: var(--ink); font-size: 16px;">{{ $project->creator->name ?? 'Anonim' }}</div>
-                        <div style="font-size: 13px; color: var(--mute);">{{ $project->creator->email ?? '' }}</div>
+                        <div style="font-weight: 700; color: var(--ink); font-size: 16px; overflow-wrap: break-word;">{{ $project->creator->name ?? 'Anonim' }}</div>
+                        <div class="creator-email">{{ $project->creator->email ?? '' }}</div>
                     </div>
                 </div>
 
@@ -529,14 +749,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                 </div>
                 <div style="margin-top: 8px;">
                     @forelse($acceptedMembers as $mem)
-                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #f8f9ff; border: 1px solid #edf0ff; border-radius: 12px; margin-bottom: 8px;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <div style="width: 34px; height: 34px; border-radius: 50%; background: #00a651; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;">
+                        <div class="member-row">
+                            <div class="member-row-left">
+                                <div class="member-avatar">
                                     {{ substr($mem->name, 0, 1) }}
                                 </div>
-                                <div>
-                                    <div style="font-weight: 700; font-size: 14.5px; color: var(--ink);">{{ $mem->name }}</div>
-                                    <div style="font-size: 12px; color: var(--mute);">Peran: {{ $mem->peran }}</div>
+                                <div class="member-info">
+                                    <div class="member-name">{{ $mem->name }}</div>
+                                    <div class="member-role">Peran: {{ $mem->peran }}</div>
                                 </div>
                             </div>
                             <span class="badge-status Diterima">Aktif di Tim</span>
@@ -547,23 +767,23 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                 </div>
 
                 {{-- KOTAK INFORMASI DANA & STATUS PEMBAYARAN PROYEK (OPSI A: FULL ESCROW) --}}
-                <div style="margin-top: 24px; padding: 20px 22px; background: #ffffff; border: 1.5px solid var(--line); border-radius: 16px; box-shadow: 0 4px 14px -6px rgba(80,70,200,.08);">
+                <div class="escrow-box">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
-                        <div>
+                        <div style="min-width: 0; flex: 1 1 220px;">
                             <div style="font-size: 11.5px; font-weight: 800; color: var(--mute); text-transform: uppercase; letter-spacing: .06em;">Budget / Dana Rekening Bersama (Escrow)</div>
-                            <div style="font-size: 24px; font-weight: 800; font-family: 'Fredoka', sans-serif; color: var(--ink);">
+                            <div class="escrow-amount">
                                 Rp {{ number_format($project->budget, 0, ',', '.') }}
                             </div>
                             <div style="margin-top: 6px;">
                                 @if($isPaid)
-                                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #065f46; background: #d1fae5; padding: 5px 14px; border-radius: 20px; border: 1px solid #6ee7b7;">
-                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
-                                        Dana Terjamin (100% Lunas di Rekening Bersama)
+                                    <span class="escrow-status-pill" style="color: #065f46; background: #d1fae5; border: 1px solid #6ee7b7;">
+                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="flex-shrink: 0;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                                        <span>Dana Terjamin (100% Lunas di Rekening Bersama)</span>
                                     </span>
                                 @else
-                                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #92400e; background: #fef3c7; padding: 5px 14px; border-radius: 20px; border: 1px solid #fcd34d;">
-                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                        Menunggu Pendanaan Escrow Creator
+                                    <span class="escrow-status-pill" style="color: #92400e; background: #fef3c7; border: 1px solid #fcd34d;">
+                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink: 0;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        <span>Menunggu Pendanaan Escrow Creator</span>
                                     </span>
                                 @endif
                             </div>
@@ -577,8 +797,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                                     Danai Proyek Sekarang
                                 </button>
                             @else
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <span style="font-size: 12px; font-weight: 700; color: #047857; background: #e8f9ee; border: 1px solid #a7f3d0; padding: 8px 14px; border-radius: 10px;">
+                                <div style="display: flex; align-items: center; gap: 10px; max-width: 100%;">
+                                    <span style="font-size: 12px; font-weight: 700; color: #047857; background: #e8f9ee; border: 1px solid #a7f3d0; padding: 8px 14px; border-radius: 10px; overflow-wrap: anywhere;">
                                         ID Transaksi: {{ $latestPayment->order_id ?? '-' }}
                                     </span>
                                 </div>
@@ -612,7 +832,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                         });
                     @endphp
                     @if($isTeamMember || (auth()->user() && auth()->user()->role === 'creator' && auth()->id() === $project->creator_id) || (auth()->user() && auth()->user()->role === 'admin'))
-                        <div style="margin-top: 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <div class="project-action-links">
                             @if($isPaid)
                                 <a href="{{ route('proyek.tasks', $project->id) }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 12px; font-weight: 700; font-size: 14px; background: linear-gradient(90deg, #2b3a8f, #7b6cf6); color: #fff; box-shadow: 0 6px 18px -4px rgba(123,108,246,.5); transition: all .2s;">
                                     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
@@ -638,8 +858,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                                     </a>
                                 @endif
                             @else
-                                <div style="display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 12px; background: #f8fafc; border: 1.5px dashed #cbd5e1; color: #64748b; font-size: 13.5px; font-weight: 700;">
-                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                <div class="task-locked-banner">
+                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink: 0;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                                     <span>Task Board Terkunci — Menunggu Pendanaan Proyek (Escrow) oleh Creator</span>
                                 </div>
                             @endif
@@ -844,12 +1064,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 
                             <form action="{{ route('proyek.apply', $project->id) }}" method="POST">
                                 @csrf
-                                <div style="margin-bottom: 16px; background: #f4f6ff; border: 1.5px solid #dbe2ff; border-radius: 12px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-                                    <div>
+                                <div style="margin-bottom: 16px; background: #f4f6ff; border: 1.5px solid #dbe2ff; border-radius: 12px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                                    <div style="min-width: 0; flex: 1 1 180px;">
                                         <div style="font-size: 12px; font-weight: 700; color: #5b6594;">Nominal Fee Proyek (Ditetapkan Creator)</div>
                                         <div style="font-size: 16px; font-weight: 800; color: #1c2766;">Rp {{ number_format($project->budget ?? 0, 0, ',', '.') }}</div>
                                     </div>
-                                    <span style="font-size: 11px; font-weight: 700; color: #4f5fe0; background: #eef2ff; padding: 4px 10px; border-radius: 999px; border: 1px solid #c7d2fe;">Tetap</span>
+                                    <span style="font-size: 11px; font-weight: 700; color: #4f5fe0; background: #eef2ff; padding: 4px 10px; border-radius: 999px; border: 1px solid #c7d2fe; flex-shrink: 0;">Tetap</span>
                                 </div>
                                 <div style="margin-bottom: 16px;">
                                     <label style="display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px;">Posisi / Peran <span style="color: #e0244d;">*</span></label>
@@ -858,10 +1078,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 
                                 <div style="margin-bottom: 16px;">
                                     <label style="display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px;">Tautan CV (Google Drive) <span style="color: #e0244d;">*</span></label>
-                                    <div id="apply_cv_wrapper" style="display: flex; align-items: center; gap: 10px; background: #f8f9ff; border: 2px solid #c4c9f0; border-radius: 14px; padding: 14px 18px; transition: all .2s;">
-                                        <svg width="22" height="22" fill="none" stroke="#7b6cf6" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                                    <div id="apply_cv_wrapper" style="display: flex; align-items: center; gap: 10px; background: #f8f9ff; border: 2px solid #c4c9f0; border-radius: 14px; padding: 14px 18px; transition: all .2s; min-width: 0; max-width: 100%;">
+                                        <svg width="22" height="22" fill="none" stroke="#7b6cf6" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink: 0;"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
                                         <input type="url" id="apply_cv_link" name="cv_link" required
-                                            style="border: none; outline: none; background: transparent; flex: 1; font-size: 14px; color: #1c2766;"
+                                            style="border: none; outline: none; background: transparent; flex: 1; min-width: 0; width: 100%; font-size: 14px; color: #1c2766;"
                                             placeholder="https://drive.google.com/file/d/..."
                                             pattern="https://drive\.google\.com/(file/d/|open\?id=).+"
                                             title="Tautan harus berupa file dokumen PDF di Google Drive (https://drive.google.com/file/d/...)"

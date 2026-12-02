@@ -20,11 +20,18 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+html {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 body {
     background: linear-gradient(180deg, #eef0ff, #f4f1ff 50%, #eaf1ff);
     color: var(--ink);
     font-family: 'Nunito', system-ui, sans-serif;
     line-height: 1.6;
+    width: 100%;
+    max-width: 100%;
     overflow-x: hidden;
     display: flex;
     min-height: 100vh;
@@ -137,6 +144,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 /* ===== MAIN CONTENT ===== */
 .main-content {
     flex: 1;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
     margin-left: 280px;
     padding: 30px 40px;
     display: flex;
@@ -188,8 +198,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 }
 .page-title {
     font-family: 'Fredoka', sans-serif;
-    font-size: 30px;
+    font-size: clamp(23px, 5vw, 30px);
     color: var(--ink);
+    line-height: 1.25;
 }
 .page-desc {
     color: var(--mute);
@@ -266,8 +277,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 /* Project Cards Grid */
 .project-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
     gap: 24px;
+    width: 100%;
 }
 
 .project-card {
@@ -282,6 +294,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
     transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
     position: relative;
     overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
 }
 .project-card:hover {
     transform: translateY(-5px);
@@ -423,31 +438,74 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
     margin-bottom: 20px;
 }
 
+.admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+.admin-table-wrap {
+    background: #fff;
+    border: 1.5px solid #e0e3fa;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px -12px rgba(80,70,200,.15);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 @media(max-width: 992px) {
     .filter-form { grid-template-columns: 1fr; }
+    .filter-form .btn { width: 100%; }
+    .admin-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .main-content {
         margin-left: 0 !important;
         padding: 16px !important;
         padding-top: 76px !important;
         width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
         box-sizing: border-box !important;
     }
     .top-bar { display: none !important; }
 }
 
 @media(max-width: 600px) {
-    .project-grid { grid-template-columns: 1fr !important; }
-    .filter-card { padding: 16px; }
-    .project-card { padding: 18px; }
+    .main-content {
+        padding: 14px !important;
+        padding-top: 72px !important;
+    }
+    .project-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px;
+    }
+    .filter-card {
+        padding: 16px;
+        margin-bottom: 20px;
+    }
+    .project-card {
+        padding: 18px 16px;
+        border-radius: 16px;
+    }
+    .card-top {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
     .card-footer {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
         gap: 12px;
     }
-    .card-footer a {
+    .card-footer > div:last-child {
+        width: 100%;
+    }
+    .card-footer a,
+    .card-footer .applied-badge {
         width: 100%;
         text-align: center;
         justify-content: center;
+    }
+    .page-header .btn {
+        width: 100%;
     }
 }
 </style>
@@ -528,7 +586,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
         </div>
 
         <!-- STATISTIK RINGKAS -->
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px;">
+        <div class="admin-stats-grid">
             <div style="background: #fff; border: 1.5px solid #e0e3fa; border-radius: 14px; padding: 18px 20px; text-align: center;">
                 <div style="font-size: 28px; font-weight: 800; color: #2b3a8f; font-family: 'Fredoka', sans-serif;">{{ $projects->total() }}</div>
                 <div style="font-size: 13px; color: #4b5686; font-weight: 600;">Total Proyek</div>
@@ -548,8 +606,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
         </div>
 
         <!-- TABEL MANAJEMEN PROYEK -->
-        <div style="background: #fff; border: 1.5px solid #e0e3fa; border-radius: 16px; box-shadow: 0 6px 24px -12px rgba(80,70,200,.15); overflow: hidden;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+        <div class="admin-table-wrap">
+            <table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px;">
                 <thead>
                     <tr>
                         <th style="padding: 14px 18px; background: #f4f6ff; color: #4b5686; font-weight: 700; font-family: 'Fredoka', sans-serif; text-align: left;">No</th>
