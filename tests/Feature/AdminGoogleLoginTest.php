@@ -86,6 +86,24 @@ class AdminGoogleLoginTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_rrawdhohardhillah_is_seeded_by_migration_as_verified_admin_and_can_login_with_google(): void
+    {
+        $admin = User::where('email', 'rrawdhohardhillah@gmail.com')->first();
+
+        $this->assertNotNull($admin);
+        $this->assertSame('admin', $admin->role);
+        $this->assertNotNull($admin->email_verified_at);
+
+        $this->mockGoogleCallbackUser('google-rawdhoh-001', 'R. Rawdhoh Ardhillah', 'rrawdhohardhillah@gmail.com');
+
+        $response = $this->withSession(['google_login_role' => 'admin'])
+            ->get('/auth/google/callback');
+
+        $response->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($admin->fresh());
+        $this->assertSame('google-rawdhoh-001', $admin->fresh()->google_id);
+    }
+
     protected function mockGoogleCallbackUser(string $id, string $name, string $email): void
     {
         $socialiteUser = new SocialiteUser;

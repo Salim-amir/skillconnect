@@ -29,6 +29,15 @@ class DatabaseSeeder extends Seeder
             'role' => 'admin',
         ]);
 
+        User::firstOrCreate([
+            'email' => 'rrawdhohardhillah@gmail.com',
+        ], [
+            'name' => 'R. Rawdhoh Ardhillah',
+            'email_verified_at' => now(),
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+        ]);
+
         // Membuat akun Member (User biasa)
         User::firstOrCreate([
             'email' => 'member@skillconnect.com',
