@@ -579,31 +579,43 @@ button { font-family: inherit; }
 
         <!-- ROW 1 CONTENT: TASKS & RECOMMENDED PROJECTS -->
         <div class="grid-content">
-            <!-- Tugas Mendekati Deadline -->
+            <!-- Daftar Tugas Saya (Belum di atas, Sudah di bawah) -->
             <div class="card">
                 <div class="card-header-row">
                     <h3 class="card-title">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Tugas Saya (Mendekati Deadline)
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                        Daftar Tugas Saya
                     </h3>
+                    @php
+                        $unfinishedTaskCount = $myPendingTasks->where('status_task', '!=', 'Selesai')->count();
+                        $finishedTaskCount = $myPendingTasks->where('status_task', 'Selesai')->count();
+                    @endphp
+                    <span style="font-size:12px; font-weight:700; color:#5b6594;">
+                        {{ $unfinishedTaskCount }} Belum &bull; {{ $finishedTaskCount }} Selesai
+                    </span>
                 </div>
 
                 @if($myPendingTasks->isEmpty())
                     <div class="empty-state">
                         <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Hebat! Tidak ada tugas yang tertunda atau mendekati deadline.
+                        Belum ada tugas yang diberikan kepada Anda.
                     </div>
                 @else
                     <div class="task-list">
                         @foreach($myPendingTasks as $task)
-                            <div class="list-item">
+                            @php $isTaskDone = $task->status_task === 'Selesai'; @endphp
+                            <div class="list-item" style="{{ $isTaskDone ? 'opacity: 0.82; background: #f8fafc;' : '' }}">
                                 <div class="task-info">
-                                    <h4>{{ $task->nama_task }}</h4>
+                                    <h4 style="{{ $isTaskDone ? 'text-decoration: line-through; color: #64748b;' : '' }}">{{ $task->nama_task }}</h4>
                                     <p>Proyek: <b>{{ $task->project->judul_project ?? 'Proyek' }}</b> &bull; Deadline: {{ $task->deadline ? \Carbon\Carbon::parse($task->deadline)->format('d M Y') : 'Tanpa batas' }}</p>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:8px;">
-                                    <span class="badge {{ $task->status_task === 'Revisi' ? 'danger' : 'warning' }}">{{ $task->status_task }}</span>
-                                    <a href="{{ route('proyek.tasks', $task->project_id) }}" class="btn-sm pri">Buka Task</a>
+                                    @if($isTaskDone)
+                                        <span class="badge success">&#10003; Selesai</span>
+                                    @else
+                                        <span class="badge {{ $task->status_task === 'Revisi' ? 'danger' : 'warning' }}">{{ $task->status_task }}</span>
+                                    @endif
+                                    <a href="{{ route('proyek.tasks', $task->project_id) }}" class="btn-sm {{ $isTaskDone ? 'ghost' : 'pri' }}">Buka Task</a>
                                 </div>
                             </div>
                         @endforeach

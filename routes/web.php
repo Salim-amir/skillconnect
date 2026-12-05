@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\PenggunaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\SocialiteController;
 use App\Http\Controllers\User\PaymentController;
 use App\Http\Controllers\User\ProfileSkillController;
@@ -59,6 +61,12 @@ Route::get('/auth/google/callback', [SocialiteController::class, 'handleGoogleCa
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // ===================== EMAIL VERIFICATION ROUTES =====================
+Route::get('/email/verify-otp', [AuthController::class, 'showOtpVerificationForm'])->name('verification.otp.form');
+Route::post('/email/verify-otp', [AuthController::class, 'verifyOtp'])->name('verification.otp.verify');
+Route::post('/email/resend-otp', [AuthController::class, 'resendOtp'])
+    ->middleware(['throttle:6,1'])
+    ->name('verification.otp.resend');
+
 Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
     ->middleware(['signed'])
     ->name('verification.verify');
@@ -96,6 +104,9 @@ Route::middleware('auth')->group(function () {
     // Dashboard Sentral: Otomatis membagi tampilan Admin / Creator / Member
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Masukan Pengguna (Saran, Kritik, & Kendala)
+    Route::post('/masukan', [FeedbackController::class, 'store'])->name('feedback.store');
+
 });
 
 // ===================== ADMIN ROUTES =====================
@@ -107,6 +118,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/pengguna', [PenggunaController::class, 'store'])->name('pengguna.store');
     Route::put('/pengguna/{id}', [PenggunaController::class, 'update'])->name('pengguna.update');
     Route::delete('/pengguna/{id}', [PenggunaController::class, 'destroy'])->name('pengguna.destroy');
+    Route::post('/notifikasi-pendaftaran/read', [PenggunaController::class, 'markRegistrationsRead'])->name('notifications.read');
 
     Route::get('/proyek', function () {
         $projects = Project::with('creator')->latest()->get();
@@ -141,6 +153,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     })->name('transaksi');
 
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
+
+    Route::get('/masukan', [AdminFeedbackController::class, 'index'])->name('feedback');
+    Route::patch('/masukan/{id}', [AdminFeedbackController::class, 'updateStatus'])->name('feedback.update');
+    Route::delete('/masukan/{id}', [AdminFeedbackController::class, 'destroy'])->name('feedback.destroy');
 
 });
 
@@ -211,6 +227,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/pengguna', [PenggunaController::class, 'store'])->name('pengguna.store');
     Route::put('/pengguna/{id}', [PenggunaController::class, 'update'])->name('pengguna.update');
     Route::delete('/pengguna/{id}', [PenggunaController::class, 'destroy'])->name('pengguna.destroy');
+    Route::post('/notifikasi-pendaftaran/read', [PenggunaController::class, 'markRegistrationsRead'])->name('notifications.read');
 
 });
 

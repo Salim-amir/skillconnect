@@ -14,6 +14,14 @@ class PenggunaController extends Controller
      */
     public function index(Request $request)
     {
+        if (! $request->ajax() && auth()->check() && auth()->user()->role === 'admin') {
+            /** @var User $admin */
+            $admin = auth()->user();
+            $admin->forceFill([
+                'last_seen_registrations_at' => now(),
+            ])->save();
+        }
+
         $search = trim((string) $request->query('search', ''));
         $isSearchActive = mb_strlen($search) >= 3;
 
@@ -99,5 +107,21 @@ class PenggunaController extends Controller
         $user->delete();
 
         return redirect()->route('admin.pengguna')->with('success', 'Pengguna berhasil dihapus.');
+    }
+
+    /**
+     * Menandai notifikasi pendaftaran pengguna baru sebagai sudah dibaca.
+     */
+    public function markRegistrationsRead(Request $request)
+    {
+        /** @var User|null $admin */
+        $admin = auth()->user();
+        if ($admin && $admin->role === 'admin') {
+            $admin->forceFill([
+                'last_seen_registrations_at' => now(),
+            ])->save();
+        }
+
+        return redirect()->back()->with('success', 'Notifikasi pendaftaran pengguna baru telah ditandai sudah dibaca.');
     }
 }

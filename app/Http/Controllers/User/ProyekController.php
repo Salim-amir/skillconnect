@@ -8,10 +8,11 @@ use App\Models\Skill;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\ExactSkillMatchingService;
-use App\Http\Controllers\User\PaymentController;
+use App\Services\FeeCalculationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ProyekController extends Controller
 {
@@ -104,6 +105,7 @@ class ProyekController extends Controller
 
         // AD-06 Revisi: Daftar posisi unik pelamar
         $availablePositions = $this->matchingService->getAvailablePositions($project->id);
+        $openPositions = $project->getAllowedPositions();
 
         // MVP 2: Exact Skill Matching Query & Urutan Kandidat Sesuai Filter Posisi
         $candidates = $this->matchingService->getCandidatesForProject($project, $selectedPosition);
@@ -130,6 +132,7 @@ class ProyekController extends Controller
             'myApplication',
             'candidates',
             'availablePositions',
+            'openPositions',
             'selectedPosition',
             'acceptedMembers',
             'isPaid',
@@ -157,6 +160,7 @@ class ProyekController extends Controller
         $currentAccepted = DB::table('project_member')
             ->where('project_id', $project->id)
             ->where('status_keanggotaan', 'Diterima')
+            ->where('user_id', '!=', $project->creator_id)
             ->where('peran', '!=', 'Project Creator / Leader')
             ->count();
 
@@ -209,7 +213,16 @@ class ProyekController extends Controller
 
         $validated = $request->validate([
             'user_id' => 'required|exists:users,id',
-            'peran' => 'required|string|max:100',
+            'peran' => [
+                'required',
+                'string',
+                'max:100',
+                function ($attribute, $value, $fail) {
+                    if (Project::isForbiddenRoleName((string) $value)) {
+                        $fail('Peran anggota tim tidak boleh menggunakan nama Leader, Creator, Owner, atau Admin.');
+                    }
+                },
+            ],
             'nominal_fee' => 'nullable|numeric|min:0',
         ]);
 
@@ -301,6 +314,7 @@ class ProyekController extends Controller
             $acceptedCount = DB::table('project_member')
                 ->where('project_id', $project->id)
                 ->where('status_keanggotaan', 'Diterima')
+                ->where('user_id', '!=', $project->creator_id)
                 ->where('peran', '!=', 'Project Creator / Leader')
                 ->count();
 
@@ -343,12 +357,25 @@ class ProyekController extends Controller
             }
         };
 
+        $allowedPositions = $project->getAllowedPositions();
+
         $validated = $request->validate([
-            'peran' => 'required|string|max:100',
+            'peran' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::in($allowedPositions),
+                function ($attribute, $value, $fail) {
+                    if (Project::isForbiddenRoleName((string) $value)) {
+                        $fail('Peran pelamar tidak boleh menyerupai Leader, Creator, Owner, atau Admin.');
+                    }
+                },
+            ],
             'pesan' => 'nullable|string|max:1000',
             'cv_link' => ['required', 'url', 'max:500', $cvValidationRule],
         ], [
-            'peran.required' => 'Posisi/peran yang dilamar wajib dipilih atau diisi.',
+            'peran.required' => 'Posisi/peran yang dilamar wajib dipilih.',
+            'peran.in' => 'Posisi/peran harus dipilih dari daftar posisi yang dibuka pada proyek ini.',
             'cv_link.required' => 'Tautan CV wajib diisi.',
             'cv_link.url' => 'Tautan CV harus berupa URL yang valid (misal: https://drive.google.com/file/d/...).',
         ]);
@@ -391,7 +418,9 @@ class ProyekController extends Controller
             $allSkills = Skill::orderBy('nama_skill')->get();
         }
 
-        return view('user.proyek-create', compact('allSkills'));
+        $rolePresets = Project::defaultRolePresets();
+
+        return view('user.proyek-create', compact('allSkills', 'rolePresets'));
     }
 
     /**
@@ -419,7 +448,9 @@ class ProyekController extends Controller
             'budget' => 'required|numeric|min:100000',
             'skills' => 'required|array|min:1',
             'skills.*' => 'exists:skills,id',
-            'posisi' => 'required|string|max:255',
+            'posisi_list' => 'required_without:posisi|array|min:1',
+            'posisi_list.*' => 'string|max:80',
+            'posisi' => 'nullable|string|max:255',
             'max_members' => 'nullable|integer|min:1|max:50',
             'posisi_fee' => 'nullable|numeric|lte:budget',
         ], [
@@ -429,11 +460,30 @@ class ProyekController extends Controller
             'budget.required' => 'Estimasi budget wajib diisi.',
             'budget.numeric' => 'Budget harus berupa angka valid.',
             'skills.required' => 'Pilih minimal 1 kebutuhan skill untuk proyek.',
-            'posisi.required' => 'Posisi atau peran yang dicari wajib diisi.',
+            'posisi_list.required_without' => 'Pilih minimal 1 posisi atau peran yang dicari.',
+            'posisi_list.min' => 'Pilih minimal 1 posisi atau peran yang dicari.',
             'max_members.integer' => 'Kebutuhan anggota tim harus berupa angka bulat.',
             'max_members.min' => 'Kebutuhan anggota tim minimal 1 orang.',
             'posisi_fee.lte' => 'Total alokasi fee posisi tidak boleh melebihi budget proyek.',
         ]);
+
+        $rawPositions = $validated['posisi_list'] ?? [];
+        if ($rawPositions === [] && ! empty($validated['posisi'])) {
+            $rawPositions = preg_split('/\s*[,;|]+\s*/', $validated['posisi']) ?: [];
+        }
+
+        foreach ($rawPositions as $rawPos) {
+            if (is_string($rawPos) && trim($rawPos) !== '' && Project::isForbiddenRoleName($rawPos)) {
+                return redirect()->back()->withInput()
+                    ->withErrors(['posisi_list' => 'Posisi anggota tidak boleh memakai kata Leader, Creator, Owner, Admin, atau Ketua.']);
+            }
+        }
+
+        $cleanPositions = Project::sanitizePositions($rawPositions);
+        if ($cleanPositions === []) {
+            return redirect()->back()->withInput()
+                ->withErrors(['posisi_list' => 'Pilih minimal 1 posisi atau peran anggota tim yang valid.']);
+        }
 
         DB::beginTransaction();
         try {
@@ -441,7 +491,8 @@ class ProyekController extends Controller
                 'creator_id' => $user->id,
                 'judul_project' => $validated['judul_project'],
                 'kategori' => $validated['kategori'],
-                'deskripsi' => $validated['deskripsi']."\n\n[Posisi Dibutuhkan: ".$validated['posisi'].']',
+                'posisi_dibutuhkan' => $cleanPositions,
+                'deskripsi' => $validated['deskripsi'],
                 'budget' => $validated['budget'],
                 'max_members' => $validated['max_members'] ?? null,
                 'status_project' => 'Mencari Tim',
@@ -504,54 +555,43 @@ class ProyekController extends Controller
             ->orderBy('projects.created_at', 'desc')
             ->get();
 
-        // 3. KOTAK FEE TERPISAH
-        // Total Fee Diterima: hanya bertambah jika member diterima, proyek berstatus Selesai, dan transaksi sudah Lunas
-        $totalEarnedFee = DB::table('project_member')
-            ->join('projects', 'project_member.project_id', '=', 'projects.id')
-            ->where('project_member.user_id', $user->id)
-            ->where('project_member.status_keanggotaan', 'Diterima')
-            ->where('project_member.peran', '!=', 'Project Creator / Leader')
-            ->where('projects.status_project', 'Selesai')
-            ->whereExists(function ($query) {
-                $query->select(DB::raw(1))
-                    ->from('transactions')
-                    ->whereColumn('transactions.project_id', 'projects.id')
-                    ->where('transactions.status_pembayaran', 'lunas');
-            })
-            ->sum('project_member.nominal_fee');
+        // Hitung progres tugas per proyek agar member tahu mana tugas yang belum vs sudah selesai
+        $joinedProjectIds = $joinedProjects->pluck('id');
+        $tasksByProject = DB::table('tasks')
+            ->whereIn('project_id', $joinedProjectIds)
+            ->get()
+            ->groupBy('project_id');
 
-        // Fee Dalam Proses: lamaran pending/menunggu, atau sudah diterima tapi proyek belum selesai / pembayaran belum lunas
-        $pendingFee = DB::table('project_member')
-            ->join('projects', 'project_member.project_id', '=', 'projects.id')
-            ->where('project_member.user_id', $user->id)
-            ->where('project_member.peran', '!=', 'Project Creator / Leader')
-            ->where(function ($query) {
-                $query->whereIn('project_member.status_keanggotaan', ['Pending', 'Menunggu'])
-                    ->orWhere(function ($q) {
-                        $q->where('project_member.status_keanggotaan', 'Diterima')
-                            ->where(function ($sub) {
-                                $sub->where('projects.status_project', '!=', 'Selesai')
-                                    ->orWhereNotExists(function ($tx) {
-                                        $tx->select(DB::raw(1))
-                                            ->from('transactions')
-                                            ->whereColumn('transactions.project_id', 'projects.id')
-                                            ->where('transactions.status_pembayaran', 'lunas');
-                                    });
-                            });
-                    });
-            })
-            ->sum('project_member.nominal_fee');
+        $joinedProjects = $joinedProjects->map(function ($jp) use ($tasksByProject, $user) {
+            $projectTasks = $tasksByProject->get($jp->id, collect());
+            $myTasks = $projectTasks->where('user_id', $user->id);
 
-        $inProgressProjectIds = $joinedProjects
-            ->whereIn('status_keanggotaan', ['Pending', 'Menunggu', 'Diterima'])
-            ->where('status_project', '!=', 'Selesai')
-            ->pluck('id');
+            $jp->project_total_tasks = $projectTasks->count();
+            $jp->project_done_tasks = $projectTasks->where('status_task', 'Selesai')->count();
+            $jp->my_total_tasks = $myTasks->count();
+            $jp->my_done_tasks = $myTasks->where('status_task', 'Selesai')->count();
+            $jp->my_unfinished_tasks = $jp->my_total_tasks - $jp->my_done_tasks;
+            $jp->is_task_done = $jp->status_project === 'Selesai' && $jp->my_unfinished_tasks === 0;
 
-        $totalInProgressTasks = DB::table('tasks')->whereIn('project_id', $inProgressProjectIds)->count();
-        $completedInProgressTasks = DB::table('tasks')
-            ->whereIn('project_id', $inProgressProjectIds)
-            ->where('status_task', 'Selesai')
-            ->count();
+            return $jp;
+        })->sortBy(function ($jp) {
+            // Prioritas urutan:
+            // 0 = Belum selesai & ada tugas aktif/proyek berjalan (di atas)
+            // 1 = Sudah selesai (di bawah)
+            // 2 = Ditolak (paling bawah)
+            if ($jp->status_keanggotaan === 'Ditolak') {
+                return 2;
+            }
+
+            return $jp->is_task_done ? 1 : 0;
+        })->values();
+
+        // 3. KOTAK FEE TERPISAH (Berdasarkan progres tugas & status pembayaran lunas)
+        $feeSummary = app(FeeCalculationService::class)->calculateForUser($user);
+        $totalEarnedFee = $feeSummary['totalEarnedFee'];
+        $pendingFee = $feeSummary['pendingFee'];
+        $totalInProgressTasks = $feeSummary['totalInProgressTasks'];
+        $completedInProgressTasks = $feeSummary['completedInProgressTasks'];
 
         // Proyek yang benar-benar diikuti oleh Member (sudah diterima oleh Creator)
         $acceptedJoinedProjects = $joinedProjects->where('status_keanggotaan', 'Diterima');
@@ -564,25 +604,7 @@ class ProyekController extends Controller
             + $createdProjects->where('status_project', '!=', 'Selesai')->count();
 
         // 4. GRAFIK PEMASUKAN BULANAN (Portofolio & Keuangan - UC-11)
-        $isSqlite = DB::connection()->getDriverName() === 'sqlite';
-        $monthExpr = $isSqlite ? "CAST(strftime('%m', project_member.updated_at) AS INTEGER)" : "MONTH(project_member.updated_at)";
-        $monthlyFeeData = DB::table('project_member')
-            ->join('projects', 'project_member.project_id', '=', 'projects.id')
-            ->where('project_member.user_id', $user->id)
-            ->where('project_member.status_keanggotaan', 'Diterima')
-            ->where('project_member.peran', '!=', 'Project Creator / Leader')
-            ->where('projects.status_project', 'Selesai')
-            ->whereExists(function ($query) {
-                $query->select(DB::raw(1))
-                    ->from('transactions')
-                    ->whereColumn('transactions.project_id', 'projects.id')
-                    ->where('transactions.status_pembayaran', 'lunas');
-            })
-            ->whereYear('project_member.updated_at', now()->year)
-            ->selectRaw("{$monthExpr} as bulan, SUM(project_member.nominal_fee) as total")
-            ->groupByRaw($monthExpr)
-            ->orderBy('bulan')
-            ->get();
+        $monthlyFeeData = $feeSummary['monthlyFeeData'];
 
         return view('user.riwayat-proyek', compact(
             'user',

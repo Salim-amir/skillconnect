@@ -26,6 +26,9 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'email_verified_at',
+        'email_otp_code',
+        'email_otp_expires_at',
+        'last_seen_registrations_at',
         'password',
         'role',
         'google_id',
@@ -43,6 +46,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        'email_otp_code',
     ];
 
     /**
@@ -54,6 +58,8 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'email_otp_expires_at' => 'datetime',
+            'last_seen_registrations_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

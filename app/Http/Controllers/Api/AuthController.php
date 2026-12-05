@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Notifications\EmailOtpNotification;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,43 +45,54 @@ class AuthController extends Controller
             'role' => $request->role, // Menyimpan role 'member' atau 'creator' secara dinamis
         ]);
 
-        // Buat tautan verifikasi email bertanda tangan (signed URL)
-        $verificationUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1($user->getEmailForVerification())]
-        );
-
-        try {
-            $user->sendEmailVerificationNotification();
-        } catch (\Throwable $e) {
-            Log::error('Gagal mengirim email verifikasi: '.$e->getMessage());
-        }
+        // Generate kode OTP 6 digit untuk verifikasi email
+        $otpCode = $this->issueEmailOtp($user);
 
         if ($request->expectsJson()) {
             $token = $user->createToken('auth_token')->plainTextToken;
 
             return response()->json([
-                'message' => 'Registrasi berhasil! Silakan verifikasi email @gmail.com Anda.',
+                'message' => 'Registrasi berhasil! Silakan verifikasi email @gmail.com Anda menggunakan kode OTP.',
                 'access_token' => $token,
                 'token_type' => 'Bearer',
                 'user' => $user,
             ], 201);
         }
 
-        // Hapus memori intended URL agar murni mengarah ke halaman login
+        // Hapus memori intended URL agar murni mengarah ke halaman OTP
         if ($request->hasSession()) {
             $request->session()->forget('url.intended');
         }
 
-        $redirect = redirect('/?role='.$request->role.'#masuk')
-            ->with('success', 'Registrasi berhasil! Tautan verifikasi telah dikirim ke email @gmail.com Anda. Silakan verifikasi sebelum masuk.');
+        $redirect = redirect()->route('verification.otp.form', ['email' => $user->email])
+            ->with('success', 'Registrasi berhasil! Kode OTP 6 digit telah dikirim ke email @gmail.com Anda.');
 
         if (config('mail.default') === 'log') {
-            $redirect->with('verification_url', $verificationUrl);
+            $redirect->with('otp_preview_code', $otpCode);
         }
 
         return $redirect;
+    }
+
+    /**
+     * Membuat & mengirimkan kode OTP verifikasi email ke pengguna.
+     */
+    protected function issueEmailOtp(User $user): string
+    {
+        $otpCode = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        $user->forceFill([
+            'email_otp_code' => Hash::make($otpCode),
+            'email_otp_expires_at' => now()->addMinutes(10),
+        ])->save();
+
+        try {
+            $user->notify(new EmailOtpNotification($otpCode));
+        } catch (\Throwable $e) {
+            Log::error('Gagal mengirim email OTP verifikasi: '.$e->getMessage());
+        }
+
+        return $otpCode;
     }
 
     public function login(Request $request)
@@ -140,23 +152,20 @@ class AuthController extends Controller
             // Pastikan email sudah terverifikasi sebelum masuk (kecuali akun admin utama)
             if (! $user->isEmailVerificationExempt() && ! $user->hasVerifiedEmail()) {
                 $unverifiedEmail = $user->email;
-                $verificationUrl = URL::temporarySignedRoute(
-                    'verification.verify',
-                    now()->addMinutes(60),
-                    ['id' => $user->id, 'hash' => sha1($user->getEmailForVerification())]
-                );
+                $otpCode = $this->issueEmailOtp($user);
 
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
                 $redirect = redirect('/?role='.$requestedRole.'#masuk')
-                    ->withErrors(['email' => 'Email Anda belum diverifikasi. Silakan klik tautan verifikasi yang dikirim ke email @gmail.com Anda.'])
+                    ->withErrors(['email' => 'Email Anda belum diverifikasi. Silakan masukkan kode OTP yang telah dikirim ke email @gmail.com Anda.'])
                     ->with('unverified_email', $unverifiedEmail)
+                    ->with('otp_verify_url', route('verification.otp.form', ['email' => $unverifiedEmail]))
                     ->withInput($request->only('email', 'login_role'));
 
                 if (config('mail.default') === 'log') {
-                    $redirect->with('verification_url', $verificationUrl);
+                    $redirect->with('otp_preview_code', $otpCode);
                 }
 
                 return $redirect;
@@ -183,6 +192,94 @@ class AuthController extends Controller
         return redirect('/'.($requestedRole ? '?role='.$requestedRole : '').'#masuk')
             ->withErrors(['email' => 'Email atau kata sandi yang Anda masukkan salah.'])
             ->withInput($request->only('email', 'login_role'));
+    }
+
+    public function showOtpVerificationForm(Request $request)
+    {
+        return view('shared.verify-otp', [
+            'email' => $request->query('email', session('unverified_email', '')),
+        ]);
+    }
+
+    public function verifyOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'otp' => 'required|digits:6',
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'otp.required' => 'Kode OTP wajib diisi.',
+            'otp.digits' => 'Kode OTP harus terdiri dari 6 digit angka.',
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        if (! $user) {
+            return redirect()->back()
+                ->withErrors(['email' => 'Alamat email tidak ditemukan.'])
+                ->withInput($request->only('email'));
+        }
+
+        if ($user->hasVerifiedEmail()) {
+            return redirect('/?role='.$user->role.'#masuk')
+                ->with('success', 'Email Anda sudah terverifikasi. Silakan langsung masuk.');
+        }
+
+        if (! $user->email_otp_code || ! $user->email_otp_expires_at || now()->greaterThan($user->email_otp_expires_at)) {
+            return redirect()->back()
+                ->withErrors(['otp' => 'Kode OTP sudah kedaluwarsa. Silakan klik Kirim Ulang OTP.'])
+                ->withInput($request->only('email'));
+        }
+
+        if (! Hash::check($request->otp, $user->email_otp_code)) {
+            return redirect()->back()
+                ->withErrors(['otp' => 'Kode OTP yang Anda masukkan salah.'])
+                ->withInput($request->only('email'));
+        }
+
+        $user->markEmailAsVerified();
+        $user->forceFill([
+            'email_otp_code' => null,
+            'email_otp_expires_at' => null,
+        ])->save();
+
+        return redirect('/?role='.$user->role.'#masuk')
+            ->with('success', 'Email Anda berhasil diverifikasi dengan kode OTP! Silakan masuk dengan akun Anda.');
+    }
+
+    public function resendOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        if (! $user) {
+            return redirect()->back()
+                ->withErrors(['email' => 'Alamat email tidak ditemukan.'])
+                ->withInput($request->only('email'));
+        }
+
+        if ($user->hasVerifiedEmail()) {
+            return redirect('/?role='.$user->role.'#masuk')
+                ->with('success', 'Email Anda sudah terverifikasi. Silakan langsung masuk.');
+        }
+
+        $otpCode = $this->issueEmailOtp($user);
+
+        $redirect = redirect()->route('verification.otp.form', ['email' => $user->email])
+            ->with('success', 'Kode OTP baru telah dikirim ke email @gmail.com Anda.');
+
+        if (config('mail.default') === 'log') {
+            $redirect->with('otp_preview_code', $otpCode);
+        }
+
+        return $redirect;
     }
 
     public function verifyEmail(Request $request, $id, $hash)

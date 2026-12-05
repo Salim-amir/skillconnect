@@ -884,6 +884,39 @@
             }
         }
 
+        .sc-top-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3.5px;
+            background: rgba(123, 108, 246, 0.16);
+            z-index: 9999999;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s ease;
+        }
+        .sc-top-loader.active {
+            opacity: 1;
+        }
+        .sc-top-loader::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 38%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #2b3a8f, #7b6cf6, #c26bf0);
+            animation: scLineBounce 1.15s ease-in-out infinite;
+        }
+        @keyframes scLineBounce {
+            0% { left: -38%; }
+            50% { left: 100%; }
+            100% { left: -38%; }
+        }
+
         .auth .copy {
             opacity: 0;
             transform: translateX(-50px);
@@ -1479,47 +1512,62 @@
 
             .hero {
                 height: auto;
-                min-height: min(100svh, 580px);
-                padding: 84px 16px 32px;
+                min-height: 100svh;
+                padding: 0;
                 display: flex;
+                flex-direction: column;
                 align-items: center;
-                justify-content: center;
+                justify-content: flex-end;
             }
 
             #fx {
-                opacity: 0.75;
+                opacity: 1;
             }
 
             .copy {
                 width: 100%;
-                max-width: 520px;
+                max-width: 560px;
                 height: auto;
-                justify-content: center;
-                padding: 26px 22px;
-                background: rgba(255, 255, 255, 0.78);
-                backdrop-filter: blur(14px);
-                -webkit-backdrop-filter: blur(14px);
-                border: 1.5px solid rgba(255, 255, 255, 0.92);
-                border-radius: 24px;
-                box-shadow: 0 20px 50px -16px rgba(79, 70, 229, 0.18);
+                margin: 0 auto;
+                align-items: center;
+                text-align: center;
+                justify-content: flex-end;
+                padding: clamp(230px, 42vw, 290px) 22px 44px;
+                background: transparent;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
             }
 
             h1 {
-                font-size: clamp(28px, 7.4vw, 40px);
-                line-height: 1.12;
+                font-size: clamp(28px, 7.6vw, 40px);
+                line-height: 1.14;
+            }
+
+            .copy p {
+                font-size: 15px;
+                line-height: 1.6;
+                margin: 14px auto 26px;
+                max-width: 420px;
             }
 
             .cta {
+                width: 100%;
+                max-width: 380px;
                 flex-direction: row;
                 flex-wrap: wrap;
+                justify-content: center;
                 gap: 10px;
             }
 
             .cta .btn {
-                flex: 1 1 140px;
+                flex: 1 1 150px;
                 text-align: center;
                 justify-content: center;
-                padding: 12px 18px;
+                padding: 13px 18px;
+                border-radius: 999px;
             }
 
             .hint {
@@ -1534,11 +1582,6 @@
             .plate {
                 box-shadow: 0 20px 44px -20px rgba(123, 108, 246, .45);
                 border-radius: 18px;
-            }
-
-            .copy p {
-                font-size: 15px;
-                margin: 16px 0 24px;
             }
 
             section {
@@ -1587,6 +1630,7 @@
 </head>
 
 <body>
+    <div id="scTopLoader" class="sc-top-loader" aria-hidden="true"></div>
     <header>
         <a class="brand" href="#" aria-label="SkillConnect">
             <svg viewBox="0 0 64 32" fill="none">
@@ -1744,7 +1788,11 @@
                                         </ul>
                                     @endif
                                 @endif
-                                @if (session('verification_url'))
+                                @if (session('otp_verify_url'))
+                                    <div style="margin-top:6px;">
+                                        <a href="{{ session('otp_verify_url') }}" style="color:#991b1b;font-weight:700;text-decoration:underline;">Verifikasi email dengan Kode OTP sekarang &rarr;</a>
+                                    </div>
+                                @elseif (session('verification_url'))
                                     <div style="margin-top:6px;">
                                         <a href="{{ session('verification_url') }}" style="color:#991b1b;font-weight:700;text-decoration:underline;">Klik di sini untuk verifikasi email sekarang &rarr;</a>
                                     </div>
@@ -2471,8 +2519,8 @@
                     tS = w2 ? Math.min(W * .46, H * 1.05) : Math.min(W * .92, 330)
                 } else {
                     tcx = wide ? W * .7 : W * .5;
-                    tcy = wide ? H * .5 : H * .3;
-                    tS = wide ? Math.min(W * .54, H * 1.3) : W * .98
+                    tcy = wide ? H * .5 : Math.min(185, H * .25);
+                    tS = wide ? Math.min(W * .54, H * 1.3) : Math.min(W * .76, 310);
                 }
                 if (first) {
                     cx = tcx;
@@ -3057,6 +3105,14 @@
                     }
                 };
             }
+            document.addEventListener('submit', function(e) {
+                var tl = document.getElementById('scTopLoader');
+                if (tl && !e.defaultPrevented) tl.classList.add('active');
+            });
+            window.addEventListener('pageshow', function() {
+                var tl = document.getElementById('scTopLoader');
+                if (tl) tl.classList.remove('active');
+            });
         })();
     </script>
 

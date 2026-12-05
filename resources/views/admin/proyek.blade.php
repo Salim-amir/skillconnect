@@ -376,15 +376,21 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
             </div>
         </div>
 
-        <!-- FILTER BAR -->
-        <div class="filter-bar">
+        <!-- FILTER BAR RINGKAS -->
+        <div class="filter-bar" style="position:relative; margin-bottom:16px;">
             <input type="text" id="searchInput" placeholder="Cari judul proyek, creator, atau kategori..." oninput="filterTable()">
-            <select id="filterStatus" onchange="filterTable()">
-                <option value="">Semua Status</option>
-                <option value="Mencari Tim">Mencari Tim</option>
-                <option value="Berjalan">Berjalan</option>
-                <option value="Selesai">Selesai</option>
-            </select>
+            <button type="button" onclick="var p=document.getElementById('adminProyekFilterDrop'); p.style.display=p.style.display==='block'?'none':'block';" style="display:inline-flex;align-items:center;gap:6px;padding:10px 15px;border-radius:10px;border:1.5px solid #e0e3fa;background:#fff;color:#1c2766;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;white-space:nowrap;">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                Filter Status
+            </button>
+            <div id="adminProyekFilterDrop" style="display:none;position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1.5px solid #e0e3fa;border-radius:12px;padding:10px;box-shadow:0 12px 28px -8px rgba(43,58,143,0.22);z-index:50;min-width:200px;">
+                <select id="filterStatus" onchange="filterTable(); document.getElementById('adminProyekFilterDrop').style.display='none';" style="width:100%;">
+                    <option value="">Semua Status</option>
+                    <option value="Mencari Tim">Mencari Tim</option>
+                    <option value="Berjalan">Berjalan</option>
+                    <option value="Selesai">Selesai</option>
+                </select>
+            </div>
         </div>
 
         <!-- TABLE -->

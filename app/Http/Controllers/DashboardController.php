@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\FeeCalculationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -26,13 +27,25 @@ class DashboardController extends Controller
             $totalFee        = Transaction::where('status_pembayaran', 'lunas')->sum('jumlah_fee');
             $totalTransaksi  = Transaction::count();
 
+            $sinceTime = $currentUser->last_seen_registrations_at ?? now()->subDays(7);
+            $newRegisteredUsers = User::where('role', '!=', 'admin')
+                ->where('created_at', '>', $sinceTime)
+                ->latest()
+                ->take(5)
+                ->get();
+            $newRegistrationsCount = User::where('role', '!=', 'admin')
+                ->where('created_at', '>', $sinceTime)
+                ->count();
+
             return view('admin.dashboard', compact(
                 'totalUsers',
                 'totalProjects',
                 'totalCompleted',
                 'latestUsers',
                 'totalFee',
-                'totalTransaksi'
+                'totalTransaksi',
+                'newRegisteredUsers',
+                'newRegistrationsCount'
             ));
         }
 
@@ -97,28 +110,17 @@ class DashboardController extends Controller
 
         $myPendingTasks = Task::with('project')
             ->where('user_id', $currentUser->id)
-            ->whereIn('status_task', ['Belum Selesai', 'Revisi', 'Sedang Dikerjakan'])
+            ->orderByRaw("CASE WHEN status_task = 'Selesai' THEN 1 ELSE 0 END ASC")
             ->orderBy('deadline', 'asc')
-            ->take(5)
+            ->take(8)
             ->get();
 
         $totalMyTasksCount = Task::where('user_id', $currentUser->id)
             ->where('status_task', '!=', 'Selesai')
             ->count();
 
-        $totalEarned = (float) DB::table('project_member')
-            ->join('projects', 'project_member.project_id', '=', 'projects.id')
-            ->where('project_member.user_id', $currentUser->id)
-            ->where('project_member.status_keanggotaan', 'Diterima')
-            ->where('project_member.peran', '!=', 'Project Creator / Leader')
-            ->where('projects.status_project', 'Selesai')
-            ->whereExists(function ($query) {
-                $query->select(DB::raw(1))
-                    ->from('transactions')
-                    ->whereColumn('transactions.project_id', 'projects.id')
-                    ->where('transactions.status_pembayaran', 'lunas');
-            })
-            ->sum('project_member.nominal_fee');
+        $feeSummary = app(FeeCalculationService::class)->calculateForUser($currentUser);
+        $totalEarned = $feeSummary['totalEarnedFee'];
 
         $myApplications = DB::table('project_member')
             ->join('projects', 'project_member.project_id', '=', 'projects.id')

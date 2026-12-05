@@ -14,6 +14,7 @@ class Project extends Model
         'judul_project',
         'deskripsi',
         'kategori',
+        'posisi_dibutuhkan',
         'budget',
         'max_members',
         'github_url',
@@ -22,6 +23,120 @@ class Project extends Model
         'docs_url',
         'status_project',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'posisi_dibutuhkan' => 'array',
+        ];
+    }
+
+    /**
+     * Daftar pilihan peran standar untuk anggota tim proyek.
+     *
+     * @return array<int, string>
+     */
+    public static function defaultRolePresets(): array
+    {
+        return [
+            'UI/UX Designer',
+            'Frontend Developer',
+            'Backend Developer',
+            'Fullstack Developer',
+            'Mobile Developer',
+            'QA Tester',
+            'Data Analyst',
+            'System Analyst',
+            'DevOps Engineer',
+            'Graphic Designer',
+            'Content Writer',
+            'Digital Marketer',
+        ];
+    }
+
+    /**
+     * Memeriksa apakah nama peran dilarang karena menyerupai peran Leader/Creator/Admin.
+     */
+    public static function isForbiddenRoleName(string $role): bool
+    {
+        $trimmed = trim($role);
+        if ($trimmed === '') {
+            return true;
+        }
+
+        if (preg_match('/\b(leader|creator|owner|admin|administrator|ketua|pemilik|superadmin)\b/i', $trimmed) === 1) {
+            return true;
+        }
+
+        $lower = mb_strtolower($trimmed);
+
+        return str_contains($lower, 'project creator') || str_contains($lower, 'pembuat proyek');
+    }
+
+    /**
+     * Membersihkan, menduplikasi-hapus, dan menyaring daftar posisi agar aman dari peran terlarang.
+     *
+     * @param  array<int, mixed>  $positions
+     * @return array<int, string>
+     */
+    public static function sanitizePositions(array $positions): array
+    {
+        $clean = [];
+        $seen = [];
+
+        foreach ($positions as $item) {
+            if (! is_string($item)) {
+                continue;
+            }
+
+            $normalized = preg_replace('/\s+/', ' ', trim($item)) ?? '';
+            if (mb_strlen($normalized) < 2 || mb_strlen($normalized) > 80) {
+                continue;
+            }
+
+            if (self::isForbiddenRoleName($normalized)) {
+                continue;
+            }
+
+            $key = mb_strtolower($normalized);
+            if (isset($seen[$key])) {
+                continue;
+            }
+
+            $seen[$key] = true;
+            $clean[] = $normalized;
+        }
+
+        return $clean;
+    }
+
+    /**
+     * Mengambil daftar posisi yang sah dipilih oleh pelamar pada proyek ini.
+     *
+     * @return array<int, string>
+     */
+    public function getAllowedPositions(): array
+    {
+        if (is_array($this->posisi_dibutuhkan)) {
+            $structured = self::sanitizePositions($this->posisi_dibutuhkan);
+            if ($structured !== []) {
+                return $structured;
+            }
+        }
+
+        if (preg_match('/\[Posisi Dibutuhkan:\s*(.+?)\]/i', (string) $this->deskripsi, $matches) === 1) {
+            $parts = preg_split('/\s*[,;|]+\s*/', $matches[1]) ?: [];
+            $parsed = self::sanitizePositions($parts);
+            if ($parsed !== []) {
+                return $parsed;
+            }
+        }
+
+        return self::defaultRolePresets();
+    }
 
     public function creator()
     {

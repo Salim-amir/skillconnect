@@ -1449,6 +1449,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
             {{-- Pesan Obrolan --}}
             <div class="chat-messages-box" id="chatMessagesBox">
                 <div id="chatLoadingState" style="text-align: center; color: var(--mute); font-size: 13px; padding: 30px;">
+                    <div class="sc-line-loader" style="max-width: 180px; margin: 0 auto 10px;"></div>
                     Memuat percakapan tim...
                 </div>
             </div>
@@ -1495,6 +1496,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
             {{-- Daftar Komentar --}}
             <div class="chat-messages-box" id="taskCommentsBox" style="min-height: 250px; max-height: 380px;">
                 <div id="taskCommentsLoading" style="text-align: center; color: var(--mute); font-size: 13px; padding: 30px;">
+                    <div class="sc-line-loader" style="max-width: 160px; margin: 0 auto 10px;"></div>
                     Memuat komentar...
                 </div>
             </div>
@@ -1740,7 +1742,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 
         function fetchTaskComments(taskId) {
             const container = document.getElementById('taskCommentsBox');
-            container.innerHTML = '<div style="text-align: center; color: var(--mute); font-size: 13px; padding: 25px;">Memuat komentar...</div>';
+            container.innerHTML = '<div style="text-align: center; color: var(--mute); font-size: 13px; padding: 25px;"><div class="sc-line-loader" style="max-width: 160px; margin: 0 auto 10px;"></div>Memuat komentar...</div>';
 
             fetch('/proyek/{{ $project->id }}/tasks/' + taskId + '/comments', {
                 headers: { 'Accept': 'application/json' }
@@ -1927,7 +1929,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
             const btn = document.getElementById('btnBayarSekarangTask');
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="animation: spin 1s linear infinite;"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Memverifikasi Dana...';
+                btn.innerHTML = '<span class="sc-line-loader sc-line-loader-light" style="width: 56px;"></span> Memverifikasi Dana...';
             }
 
             fetch('{{ route("proyek.bayar.sync", $project->id) }}', {
@@ -1969,7 +1971,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
             const btn = document.getElementById('btnBayarSekarangTask');
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="animation: spin 1s linear infinite;"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Memproses...';
+                btn.innerHTML = '<span class="sc-line-loader sc-line-loader-light" style="width: 56px;"></span> Memproses...';
             }
 
             fetch('{{ route("proyek.bayar", $project->id) }}', {

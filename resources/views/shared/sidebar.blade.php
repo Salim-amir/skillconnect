@@ -161,6 +161,90 @@
     0% { opacity: 1; transform: translateX(-50%) translateY(0); }
     100% { opacity: 0; transform: translateX(-50%) translateY(100px); }
 }
+
+/* ===== SLIDING LEFT-RIGHT LINE LOADING ANIMATION ===== */
+.sc-top-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    background: rgba(123, 108, 246, 0.16);
+    z-index: 9999999;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+.sc-top-loader.active {
+    opacity: 1;
+}
+.sc-top-loader::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 38%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2b3a8f, #7b6cf6, #c26bf0);
+    animation: scLineBounce 1.15s ease-in-out infinite;
+}
+.sc-line-loader {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: #e4e7fb;
+    overflow: hidden;
+}
+.sc-line-loader::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 42%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2b3a8f, #7b6cf6, #c26bf0);
+    animation: scLineBounce 1.1s ease-in-out infinite;
+}
+.sc-line-loader.sc-line-loader-light {
+    background: rgba(255, 255, 255, 0.28);
+}
+.sc-line-loader.sc-line-loader-light::after {
+    background: #ffffff;
+}
+@keyframes scLineBounce {
+    0% { left: -42%; }
+    50% { left: 100%; }
+    100% { left: -42%; }
+}
+.nav-notif-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #e11d48;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    line-height: 1;
+}
+.sidebar.expanded .nav-notif-dot {
+    position: static;
+    margin-left: auto;
+    border: none;
+}
 /* ===== ICON-ONLY PILL RAIL (default), EXPANDS ON CLICK ===== */
 .sidebar {
     width: 76px;
@@ -858,7 +942,135 @@
     transform: translateY(-1px);
     box-shadow: 0 6px 18px rgba(225, 29, 72, 0.45);
 }
+
+/* ===== FLOATING FEEDBACK BUTTON & MODAL ===== */
+.sc-feedback-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 940;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid #d6dcff;
+    color: #2b3a8f;
+    font-family: inherit;
+    box-shadow: 0 10px 26px -10px rgba(79, 95, 224, 0.38);
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+}
+.sc-feedback-fab:hover {
+    transform: translateY(-2px) scale(1.04);
+    border-color: #7b6cf6;
+    background: #ffffff;
+    box-shadow: 0 14px 30px -10px rgba(123, 108, 246, 0.5);
+}
+.sc-feedback-fab svg {
+    width: 19px;
+    height: 19px;
+    color: #7b6cf6;
+    flex-shrink: 0;
+}
+.sc-fb-cats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.sc-fb-cat {
+    cursor: pointer;
+}
+.sc-fb-cat input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.sc-fb-cat span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 10px;
+    border-radius: 11px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: all .18s ease;
+}
+.sc-fb-cat input:checked + span {
+    border-color: #7b6cf6;
+    background: #eef1ff;
+    color: #2b3a8f;
+    box-shadow: 0 4px 12px -4px rgba(123, 108, 246, 0.35);
+}
+.sc-fb-textarea {
+    width: 100%;
+    min-height: 112px;
+    resize: vertical;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #dbe2ff;
+    background: #f8f9ff;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.sc-fb-textarea:focus {
+    border-color: #7b6cf6;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(123, 108, 246, 0.14);
+}
+.sc-fb-submit {
+    flex: 1;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    background: linear-gradient(135deg, #2b3a8f, #7b6cf6);
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 6px 18px -4px rgba(123, 108, 246, 0.45);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+.sc-fb-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -4px rgba(123, 108, 246, 0.55);
+}
+@media (max-width: 640px) {
+    .sc-feedback-fab {
+        right: 14px;
+        bottom: 14px;
+        width: 40px;
+        height: 40px;
+    }
+    .sc-feedback-fab svg {
+        width: 17px;
+        height: 17px;
+    }
+}
+@media print {
+    .sc-feedback-fab,
+    #feedbackModal {
+        display: none !important;
+    }
+}
 </style>
+
+<!-- GLOBAL TOP LINE LOADER -->
+<div id="scTopLoader" class="sc-top-loader" aria-hidden="true"></div>
 
 <!-- MOBILE TOP BAR -->
 <header class="mobile-top-bar">
@@ -901,6 +1113,14 @@
 
     <nav class="sidebar-nav">
         @if(auth()->check() && auth()->user()->role === 'admin')
+            @php
+                $adminSince = auth()->user()->last_seen_registrations_at ?? now()->subDays(7);
+                $adminNewUserCount = (request()->is('admin/pengguna*') || request()->is('pengguna*'))
+                    ? 0
+                    : \App\Models\User::where('role', '!=', 'admin')
+                        ->where('created_at', '>', $adminSince)
+                        ->count();
+            @endphp
             <span class="nav-label">Menu Admin</span>
             <a href="{{ route('dashboard') }}" aria-label="Dashboard" class="nav-item {{ request()->routeIs('dashboard') || request()->is('admin/dashboard') ? 'active' : '' }}">
                 <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
@@ -909,6 +1129,9 @@
             <a href="/admin/pengguna" aria-label="Pengguna" class="nav-item {{ request()->is('admin/pengguna*') ? 'active' : '' }}">
                 <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                 <span class="nav-text">Pengguna</span>
+                @if($adminNewUserCount > 0)
+                    <span class="nav-notif-dot" title="{{ $adminNewUserCount }} pengguna baru mendaftar">{{ $adminNewUserCount > 99 ? '99+' : $adminNewUserCount }}</span>
+                @endif
             </a>
             <a href="/admin/proyek" aria-label="Proyek" class="nav-item {{ request()->is('admin/proyek*') ? 'active' : '' }}">
                 <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
@@ -921,6 +1144,16 @@
             <a href="/admin/laporan" aria-label="Laporan" class="nav-item {{ request()->is('admin/laporan*') ? 'active' : '' }}">
                 <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 <span class="nav-text">Laporan</span>
+            </a>
+            @php
+                $adminNewFeedbackCount = \App\Models\Feedback::where('status', 'baru')->count();
+            @endphp
+            <a href="{{ route('admin.feedback') }}" aria-label="Masukan" class="nav-item {{ request()->is('admin/masukan*') ? 'active' : '' }}">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+                <span class="nav-text">Masukan</span>
+                @if($adminNewFeedbackCount > 0)
+                    <span class="nav-notif-dot" title="{{ $adminNewFeedbackCount }} masukan baru">{{ $adminNewFeedbackCount > 99 ? '99+' : $adminNewFeedbackCount }}</span>
+                @endif
             </a>
 
         @elseif(auth()->check() && auth()->user()->role === 'creator')
@@ -1112,6 +1345,110 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 </div>
 
+<!-- POPUP MODAL KONFIRMASI HAPUS GLOBAL -->
+<div id="scConfirmModal" class="logout-modal-backdrop" onclick="if(event.target.id==='scConfirmModal'){closeScConfirmModal();}">
+    <div class="logout-modal-card" role="dialog" aria-modal="true" aria-labelledby="scConfirmTitle">
+        <div class="logout-modal-icon">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+        </div>
+        <h3 class="logout-modal-title" id="scConfirmTitle">Konfirmasi Penghapusan</h3>
+        <p class="logout-modal-desc" id="scConfirmDesc">
+            Apakah Anda yakin ingin menghapus item ini?
+        </p>
+        <div class="logout-modal-actions">
+            <button type="button" class="btn-modal-cancel" onclick="closeScConfirmModal()">Batal</button>
+            <button type="button" class="btn-modal-confirm" id="scConfirmActionBtn" onclick="confirmScModalAction()">Ya, Hapus</button>
+        </div>
+    </div>
+</div>
+
+<!-- GLOBAL FLOATING FEEDBACK BUTTON & MODAL (NON-ADMIN USERS) -->
+@if(auth()->check() && auth()->user()->role !== 'admin')
+    <button type="button" id="scFeedbackFab" class="sc-feedback-fab" title="Kirim Saran &amp; Kritik" aria-label="Kirim Saran &amp; Kritik" onclick="openFeedbackModal()">
+        <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+    </button>
+
+    <div id="feedbackModal" class="logout-modal-backdrop" onclick="if(event.target.id==='feedbackModal'){closeFeedbackModal();}">
+        <div class="logout-modal-card" style="max-width: 460px; text-align: left;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                <h3 class="logout-modal-title" style="margin:0;">Kirim Saran &amp; Kritik</h3>
+                <button type="button" onclick="closeFeedbackModal()" style="background:#f1f5f9; border:none; width:32px; height:32px; border-radius:8px; cursor:pointer; font-weight:700; color:#475569;">&times;</button>
+            </div>
+            <p style="font-size:13px; color:#64748b; margin-bottom:16px; line-height:1.5;">
+                Masukan Anda membantu kami meningkatkan pengalaman di SkillConnect.
+            </p>
+            <form action="{{ route('feedback.store') }}" method="POST">
+                @csrf
+                <input type="hidden" name="halaman" id="scFeedbackPage" value="">
+                <div style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;">Kategori</div>
+                <div class="sc-fb-cats">
+                    <label class="sc-fb-cat">
+                        <input type="radio" name="kategori" value="saran" {{ old('kategori', 'saran') === 'saran' ? 'checked' : '' }}>
+                        <span>Saran</span>
+                    </label>
+                    <label class="sc-fb-cat">
+                        <input type="radio" name="kategori" value="kritik" {{ old('kategori') === 'kritik' ? 'checked' : '' }}>
+                        <span>Kritik</span>
+                    </label>
+                    <label class="sc-fb-cat">
+                        <input type="radio" name="kategori" value="bug" {{ old('kategori') === 'bug' ? 'checked' : '' }}>
+                        <span>Bug / Kendala</span>
+                    </label>
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                    <label for="scFeedbackMessage" style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.04em;">Pesan Masukan</label>
+                    <span id="scFeedbackCount" style="font-size:11.5px; color:#94a3b8; font-weight:600;">0 / 2000</span>
+                </div>
+                <textarea
+                    id="scFeedbackMessage"
+                    name="pesan"
+                    class="sc-fb-textarea"
+                    minlength="5"
+                    maxlength="2000"
+                    required
+                    placeholder="Tuliskan saran perbaikan, kritik, atau kendala yang Anda temui..."
+                    oninput="document.getElementById('scFeedbackCount').textContent = this.value.length + ' / 2000';"
+                >{{ old('pesan') }}</textarea>
+
+                <div class="logout-modal-actions" style="margin-top:16px;">
+                    <button type="button" class="btn-modal-cancel" onclick="closeFeedbackModal()">Batal</button>
+                    <button type="submit" class="sc-fb-submit">Kirim Masukan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    function openFeedbackModal() {
+        const modal = document.getElementById('feedbackModal');
+        const pageInput = document.getElementById('scFeedbackPage');
+        const msgInput = document.getElementById('scFeedbackMessage');
+        const countEl = document.getElementById('scFeedbackCount');
+        if (pageInput) {
+            pageInput.value = window.location.pathname;
+        }
+        if (msgInput && countEl) {
+            countEl.textContent = msgInput.value.length + ' / 2000';
+        }
+        if (modal) {
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+            if (msgInput) {
+                setTimeout(function() { msgInput.focus(); }, 60);
+            }
+        }
+    }
+    function closeFeedbackModal() {
+        const modal = document.getElementById('feedbackModal');
+        if (modal) {
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+    }
+    </script>
+@endif
+
 <script>
 function toggleMobileSidebar() {
     const sb = document.querySelector('.sidebar');
@@ -1213,13 +1550,50 @@ function closeLogoutModalOnBackdrop(e) {
         closeLogoutModal();
     }
 }
+let scPendingConfirmForm = null;
+function openScConfirmModal(formEl, titleText, descText, confirmBtnText) {
+    const modal = document.getElementById('scConfirmModal');
+    const titleEl = document.getElementById('scConfirmTitle');
+    const descEl = document.getElementById('scConfirmDesc');
+    const btnEl = document.getElementById('scConfirmActionBtn');
+    scPendingConfirmForm = formEl || null;
+    if (titleEl && titleText) titleEl.textContent = titleText;
+    if (descEl && descText) descEl.textContent = descText;
+    if (btnEl && confirmBtnText) btnEl.textContent = confirmBtnText;
+    if (modal) {
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+}
+function closeScConfirmModal() {
+    const modal = document.getElementById('scConfirmModal');
+    scPendingConfirmForm = null;
+    if (modal) {
+        modal.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+}
+function confirmScModalAction() {
+    const form = scPendingConfirmForm;
+    closeScConfirmModal();
+    if (form) {
+        const topLoader = document.getElementById('scTopLoader');
+        if (topLoader) topLoader.classList.add('active');
+        form.submit();
+    }
+}
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closeLogoutModal();
+        closeGuideModal();
+        closeScConfirmModal();
+        if (typeof closeFeedbackModal === 'function') {
+            closeFeedbackModal();
+        }
     }
 });
 
-// Auto remove global toast notification
+// Auto remove global toast notification & activate global sliding line loader on navigation/submit
 document.addEventListener('DOMContentLoaded', function() {
     const globalToast = document.getElementById('globalToastNotif');
     if (globalToast) {
@@ -1228,6 +1602,26 @@ document.addEventListener('DOMContentLoaded', function() {
                 globalToast.remove();
             }
         }, 4000);
+    }
+
+    const topLoader = document.getElementById('scTopLoader');
+    if (topLoader) {
+        document.addEventListener('submit', function(e) {
+            if (!e.defaultPrevented) {
+                topLoader.classList.add('active');
+            }
+        });
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a[href]');
+            if (!link || e.defaultPrevented) return;
+            const href = link.getAttribute('href') || '';
+            if (href && !href.startsWith('#') && !href.startsWith('javascript:') && link.target !== '_blank') {
+                topLoader.classList.add('active');
+            }
+        });
+        window.addEventListener('pageshow', function() {
+            topLoader.classList.remove('active');
+        });
     }
 });
 </script>

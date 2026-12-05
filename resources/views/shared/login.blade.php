@@ -326,19 +326,25 @@ a { color: inherit; text-decoration: none; }
 /* Password Toggle */
 .btn-toggle-pw {
   position: absolute;
-  right: 14px;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
   background: none;
   border: none;
   color: var(--mute);
-  font-family: 'Nunito', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  padding: 4px;
-  transition: color 0.2s;
+  padding: 0;
+  border-radius: 8px;
+  transition: color 0.2s, background 0.2s;
 }
 .btn-toggle-pw:hover {
   color: var(--violet);
+  background: #eef0ff;
 }
 
 /* Submit Button */
@@ -643,8 +649,8 @@ a { color: inherit; text-decoration: none; }
             <a href="/#lupa-sandi" style="font-size: 12.5px; color: var(--blue); font-weight: 700; text-decoration: underline;">Lupa kata sandi?</a>
           </div>
           <div class="input-wrap">
-            <input type="password" id="password" name="password" class="form-input @error('password') is-invalid @enderror" placeholder="Masukkan kata sandi" required autocomplete="current-password">
-            <button type="button" class="btn-toggle-pw" id="togglePassword">Tampilkan</button>
+            <input type="password" id="password" name="password" class="form-input @error('password') is-invalid @enderror" placeholder="Masukkan kata sandi" required autocomplete="current-password" style="padding-right: 46px;">
+            <button type="button" class="btn-toggle-pw" id="togglePassword" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           @error('password')
             <span class="error-message" style="color: #dc3545; font-size: 0.85rem; margin-top: 4px; display: block;">{{ $message }}</span>
@@ -760,18 +766,18 @@ function updateLoginRole(role) {
 
 <script>
 // Toggle Password Visibility
+const eyeOpenSvg = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const eyeOffSvg = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 const togglePw = (btnId, inputId) => {
   const btn = document.getElementById(btnId);
   const input = document.getElementById(inputId);
   if (!btn || !input) return;
   btn.addEventListener('click', () => {
-    if (input.type === 'password') {
-      input.type = 'text';
-      btn.textContent = 'Sembunyikan';
-    } else {
-      input.type = 'password';
-      btn.textContent = 'Tampilkan';
-    }
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.innerHTML = show ? eyeOffSvg : eyeOpenSvg;
+    btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+    btn.setAttribute('title', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
   });
 };
 togglePw('togglePassword', 'password');

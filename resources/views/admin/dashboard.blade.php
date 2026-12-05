@@ -353,6 +353,56 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
         <!-- ===================== ADMIN DASHBOARD ===================== -->
         <h1 class="page-title">Dashboard Admin</h1>
 
+        @if(($newRegistrationsCount ?? 0) > 0)
+            <div style="background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%); border: 1.5px solid #c7d2fe; border-radius: 18px; padding: 18px 22px; margin-bottom: 24px; box-shadow: 0 10px 26px -14px rgba(79, 70, 229, 0.25);">
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #2b3a8f, #7b6cf6); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 14px -4px rgba(123, 108, 246, 0.45);">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                        </div>
+                        <div>
+                            <div style="font-family: 'Fredoka', sans-serif; font-size: 16.5px; font-weight: 700; color: #1c2766;">
+                                {{ $newRegistrationsCount }} Pengguna Baru Mendaftar
+                            </div>
+                            <div style="font-size: 13px; color: #4b5686;">
+                                Segera tinjau pendaftaran pengguna terbaru agar dapat diproses lebih lanjut.
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <a href="{{ route('admin.pengguna') }}" style="padding: 8px 14px; border-radius: 10px; background: linear-gradient(135deg, #2b3a8f, #7b6cf6); color: #fff; font-size: 12.5px; font-weight: 700; text-decoration: none;">
+                            Kelola Pengguna &rarr;
+                        </a>
+                        <form action="{{ route('admin.notifications.read') }}" method="POST" style="margin: 0;">
+                            @csrf
+                            <button type="submit" style="padding: 8px 14px; border-radius: 10px; background: #fff; border: 1.5px solid #c7d2fe; color: #3730a3; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;">
+                                Tandai Sudah Dibaca
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    @foreach($newRegisteredUsers as $newUser)
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: rgba(255,255,255,0.88); border: 1px solid #e0e3fa; border-radius: 12px; padding: 10px 14px;">
+                            <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                                <span style="font-weight: 800; color: #1c2766; font-size: 13.5px;">{{ $newUser->name }}</span>
+                                <span style="font-size: 12.5px; color: #5b6594;">{{ $newUser->email }}</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span class="badge" style="background: #eef2ff; color: #3730a3; text-transform: capitalize;">{{ $newUser->role }}</span>
+                                @if($newUser->email_verified_at)
+                                    <span class="badge success">Email Terverifikasi</span>
+                                @else
+                                    <span class="badge warning">Menunggu Verifikasi OTP</span>
+                                @endif
+                                <span style="font-size: 11.5px; color: #7b84a8;">{{ optional($newUser->created_at)->diffForHumans() }}</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         <!-- 4 SUMMARY CARDS -->
         <div class="grid-stats grid-stats-4">
             <div class="card">
