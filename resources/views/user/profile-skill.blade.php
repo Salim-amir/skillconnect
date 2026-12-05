@@ -916,10 +916,10 @@ textarea.form-control {
                                 <div class="skill-tag" title="Tingkat keahlian: {{ $skill->pivot->tingkat_keahlian }}">
                                     <span class="level-badge level-{{ $skill->pivot->tingkat_keahlian }}" aria-label="{{ $skill->pivot->tingkat_keahlian }}"></span>
                                     <span class="skill-name">{{ $skill->nama_skill }}</span>
-                                    <form action="{{ route('profile.skill.remove', $skill->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Hapus skill {{ $skill->nama_skill }}?')">
+                                    <form action="{{ route('profile.skill.remove', $skill->id) }}" method="POST" style="display:inline;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-remove-skill" title="Hapus skill">
+                                        <button type="button" class="btn-remove-skill" title="Hapus skill" data-skill-name="{{ $skill->nama_skill }}" onclick="openScConfirmModal(this.closest('form'), 'Hapus Skill Profil', 'Apakah Anda yakin ingin menghapus skill ' + (this.getAttribute('data-skill-name') || 'ini') + ' dari profil Anda?', 'Ya, Hapus')">
                                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                                         </button>
                                     </form>

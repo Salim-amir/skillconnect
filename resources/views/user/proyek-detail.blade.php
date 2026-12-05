@@ -721,8 +721,20 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                     </div>
                 </div>
 
+                @php
+                    $cleanDescription = trim((string) preg_replace('/\s*\[Posisi Dibutuhkan:.*?\]\s*/is', '', (string) $project->deskripsi));
+                    $displayPositions = $openPositions ?? $project->getAllowedPositions();
+                @endphp
+
                 <div class="section-label">Deskripsi Proyek</div>
-                <div class="project-content-text">{{ $project->deskripsi }}</div>
+                <div class="project-content-text">{{ $cleanDescription }}</div>
+
+                <div class="section-label">Posisi / Peran yang Dibutuhkan</div>
+                <div class="skills-wrapper">
+                    @foreach($displayPositions as $posItem)
+                        <span class="skill-item" style="background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6;">{{ $posItem }}</span>
+                    @endforeach
+                </div>
 
                 <div class="section-label">Kebutuhan Skill Posisi</div>
                 <div class="skills-wrapper">
@@ -735,7 +747,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 
                 <!-- ANGGOTA TIM RESMI YANG DITERIMA (ACCEPTED) -->
                 @php
-                    $acceptedNonCreatorCount = $acceptedMembers->where('peran', '!=', 'Project Creator / Leader')->count();
+                    $acceptedNonCreatorCount = $acceptedMembers->filter(fn ($mem) => (int) $mem->user_id !== (int) $project->creator_id && $mem->peran !== 'Project Creator / Leader')->count();
                     $remainingSlots = $project->max_members ? max(0, (int) $project->max_members - $acceptedNonCreatorCount) : null;
                     $isQuotaFull = $project->max_members && $remainingSlots === 0;
                 @endphp
@@ -749,6 +761,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                 </div>
                 <div style="margin-top: 8px;">
                     @forelse($acceptedMembers as $mem)
+                        @php
+                            $isProjectLeader = (int) $mem->user_id === (int) $project->creator_id;
+                        @endphp
                         <div class="member-row">
                             <div class="member-row-left">
                                 <div class="member-avatar">
@@ -756,10 +771,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                                 </div>
                                 <div class="member-info">
                                     <div class="member-name">{{ $mem->name }}</div>
-                                    <div class="member-role">Peran: {{ $mem->peran }}</div>
+                                    <div class="member-role">Peran: {{ $isProjectLeader ? 'Project Creator / Leader' : $mem->peran }}</div>
                                 </div>
                             </div>
-                            <span class="badge-status Diterima">Aktif di Tim</span>
+                            @if($isProjectLeader)
+                                <span class="badge-status" style="background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;">Leader Proyek</span>
+                            @else
+                                <span class="badge-status Diterima">Aktif di Tim</span>
+                            @endif
                         </div>
                     @empty
                         <p style="color: #9aa2cc; font-size: 13.5px; font-style: italic;">Belum ada anggota yang diterima.</p>
@@ -895,16 +914,22 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                             </span>
                         </div>
 
-                        <!-- FILTER BERDASARKAN POSISI (SESUAI CATATAN REVISI & PROPOSAL) -->
-                        <div class="filter-posisi-bar">
-                            <a href="{{ route('proyek.detail', $project->id) }}" class="pos-filter-chip {{ empty($selectedPosition) || $selectedPosition === 'Semua' ? 'active' : '' }}">
-                                Semua Posisi (New Default)
-                            </a>
-                            @foreach($availablePositions as $pos)
-                                <a href="{{ route('proyek.detail', ['id' => $project->id, 'posisi' => $pos]) }}" class="pos-filter-chip {{ $selectedPosition === $pos ? 'active' : '' }}">
-                                    Posisi: {{ $pos }}
-                                </a>
-                            @endforeach
+                        <!-- FILTER BERDASARKAN POSISI RINGKAS (DROPDOWN) -->
+                        <div class="filter-posisi-bar" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                            <label for="posisiFilterSelect" style="font-size:13px; font-weight:700; color:#4b5686; margin:0; display:flex; align-items:center; gap:6px;">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                                Filter Posisi:
+                            </label>
+                            <select id="posisiFilterSelect" onchange="if(this.value) window.location.href = this.value;" style="flex:1; max-width:260px; padding:8px 12px; border:1.5px solid #d6d9fb; border-radius:10px; background:#fff; color:#1c2766; font-family:'Nunito',sans-serif; font-size:13px; font-weight:700; cursor:pointer; outline:none;">
+                                <option value="{{ route('proyek.detail', $project->id) }}" {{ empty($selectedPosition) || $selectedPosition === 'Semua' ? 'selected' : '' }}>
+                                    Semua Posisi (Terbaru)
+                                </option>
+                                @foreach($availablePositions as $pos)
+                                    <option value="{{ route('proyek.detail', ['id' => $project->id, 'posisi' => $pos]) }}" {{ $selectedPosition === $pos ? 'selected' : '' }}>
+                                        Posisi: {{ $pos }}
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
 
                         <!-- LIST KANDIDAT -->
@@ -1072,8 +1097,16 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                                     <span style="font-size: 11px; font-weight: 700; color: #4f5fe0; background: #eef2ff; padding: 4px 10px; border-radius: 999px; border: 1px solid #c7d2fe; flex-shrink: 0;">Tetap</span>
                                 </div>
                                 <div style="margin-bottom: 16px;">
-                                    <label style="display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px;">Posisi / Peran <span style="color: #e0244d;">*</span></label>
-                                    <input type="text" name="peran" required class="form-control" placeholder="Contoh: Frontend Developer, UI Designer" style="width: 100%; padding: 12px 16px; border: 1.5px solid var(--line); border-radius: 12px; outline: none;">
+                                    <label for="apply_peran" style="display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px;">Posisi / Peran yang Dilamar <span style="color: #e0244d;">*</span></label>
+                                    <select id="apply_peran" name="peran" required class="form-control" style="width: 100%; padding: 12px 16px; border: 1.5px solid var(--line); border-radius: 12px; outline: none; background: #fff; color: #1c2766; font-family: inherit; font-size: 14px; font-weight: 600;">
+                                        <option value="" disabled {{ old('peran') ? '' : 'selected' }}>-- Pilih Posisi / Peran yang Dibuka Creator --</option>
+                                        @foreach(($openPositions ?? $project->getAllowedPositions()) as $posOption)
+                                            <option value="{{ $posOption }}" {{ old('peran') === $posOption ? 'selected' : '' }}>{{ $posOption }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('peran')
+                                        <p style="color: #e0244d; font-size: 12px; margin-top: 6px; font-weight: 600;">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <div style="margin-bottom: 16px;">
@@ -1191,7 +1224,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
             const btn = document.getElementById('btnBayarSekarang');
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="animation: spin 1s linear infinite;"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Memverifikasi Dana...';
+                btn.innerHTML = '<span class="sc-line-loader sc-line-loader-light" style="width: 56px;"></span> Memverifikasi Dana...';
             }
 
             fetch('{{ route("proyek.bayar.sync", $project->id) }}', {
@@ -1225,7 +1258,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
             const btn = document.getElementById('btnBayarSekarang');
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="animation: spin 1s linear infinite;"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Memproses...';
+                btn.innerHTML = '<span class="sc-line-loader sc-line-loader-light" style="width: 56px;"></span> Memproses...';
             }
 
             fetch('{{ route("proyek.bayar", $project->id) }}', {

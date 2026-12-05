@@ -410,9 +410,32 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 
                 <div class="grid-2">
                     <div class="form-group">
-                        <label for="posisi">Menambahkan Posisi / Peran yang Dibutuhkan <span class="req">*</span></label>
-                        <input type="text" id="posisi" name="posisi" class="form-control" value="{{ old('posisi') }}" required placeholder="Contoh: UI/UX Lead, Backend Developer, QA Tester">
-                        <div class="hint">Tentukan spesifikasi peran anggota tim yang ingin Anda rekrut.</div>
+                        <label>Pilih Posisi / Peran Tim yang Dibutuhkan <span class="req">*</span></label>
+                        @php
+                            $selectedPositions = is_array(old('posisi_list')) ? old('posisi_list') : [];
+                            $presetList = $rolePresets ?? \App\Models\Project::defaultRolePresets();
+                            $customPositions = array_values(array_diff($selectedPositions, $presetList));
+                        @endphp
+                        <div class="skills-selector-grid" id="positionsSelectorGrid" style="max-height: 200px;">
+                            @foreach($presetList as $roleName)
+                                <label class="skill-check-item">
+                                    <input type="checkbox" name="posisi_list[]" value="{{ $roleName }}" {{ in_array($roleName, $selectedPositions, true) ? 'checked' : '' }}>
+                                    <span>{{ $roleName }}</span>
+                                </label>
+                            @endforeach
+                            @foreach($customPositions as $customRole)
+                                <label class="skill-check-item" data-custom-role="1">
+                                    <input type="checkbox" name="posisi_list[]" value="{{ $customRole }}" checked>
+                                    <span>{{ $customRole }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <div style="display:flex; gap:8px; margin-top:10px;">
+                            <input type="text" id="customRoleInput" class="form-control" placeholder="Tambah posisi lain (cth: 3D Artist, Video Editor)" maxlength="80" style="padding:9px 12px; font-size:13.5px;">
+                            <button type="button" id="addCustomRoleBtn" class="btn outline" style="padding:9px 14px; font-size:13px; white-space:nowrap;">+ Tambah</button>
+                        </div>
+                        <div id="customRoleError" style="display:none; color:#e0244d; font-size:12px; font-weight:700; margin-top:6px;"></div>
+                        <div class="hint">Pelamar hanya bisa memilih dari daftar posisi ini (peran seperti Leader/Creator tidak diperbolehkan untuk pelamar).</div>
                     </div>
 
                     <div class="form-group">
@@ -469,6 +492,92 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
             if (displayInput.value) {
                 hiddenInput.value = displayInput.value.replace(/\D/g, '');
             }
+        }
+
+        const positionsGrid = document.getElementById('positionsSelectorGrid');
+        const customInput = document.getElementById('customRoleInput');
+        const addBtn = document.getElementById('addCustomRoleBtn');
+        const errorBox = document.getElementById('customRoleError');
+        const formEl = positionsGrid ? positionsGrid.closest('form') : null;
+        const forbiddenRegex = /\b(leader|creator|owner|admin|administrator|ketua|pemilik|superadmin)\b|project\s+creator|pembuat\s+proyek/i;
+
+        function showRoleError(msg) {
+            if (!errorBox) return;
+            errorBox.textContent = msg;
+            errorBox.style.display = msg ? 'block' : 'none';
+        }
+
+        function appendCustomRole() {
+            if (!customInput || !positionsGrid) return true;
+            const val = customInput.value.replace(/\s+/g, ' ').trim();
+            if (!val) {
+                showRoleError('');
+                return true;
+            }
+            if (val.length < 2) {
+                showRoleError('Nama posisi minimal 2 karakter.');
+                return false;
+            }
+            if (forbiddenRegex.test(val)) {
+                showRoleError('Nama posisi tidak boleh menggunakan kata Leader, Creator, Owner, Admin, atau Ketua.');
+                return false;
+            }
+
+            const existingInputs = Array.from(positionsGrid.querySelectorAll('input[name="posisi_list[]"]'));
+            const duplicate = existingInputs.find(inp => inp.value.toLowerCase() === val.toLowerCase());
+            if (duplicate) {
+                duplicate.checked = true;
+                customInput.value = '';
+                showRoleError('');
+                return true;
+            }
+
+            const label = document.createElement('label');
+            label.className = 'skill-check-item';
+            label.dataset.customRole = '1';
+
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.name = 'posisi_list[]';
+            cb.value = val;
+            cb.checked = true;
+
+            const span = document.createElement('span');
+            span.textContent = val;
+
+            label.appendChild(cb);
+            label.appendChild(span);
+            positionsGrid.appendChild(label);
+
+            customInput.value = '';
+            showRoleError('');
+            return true;
+        }
+
+        if (addBtn && customInput) {
+            addBtn.addEventListener('click', appendCustomRole);
+            customInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    appendCustomRole();
+                }
+            });
+        }
+
+        if (formEl && positionsGrid) {
+            formEl.addEventListener('submit', function(e) {
+                if (!appendCustomRole()) {
+                    e.preventDefault();
+                    customInput.focus();
+                    return;
+                }
+                const checked = positionsGrid.querySelectorAll('input[name="posisi_list[]"]:checked');
+                if (checked.length === 0) {
+                    e.preventDefault();
+                    showRoleError('Pilih minimal 1 posisi/peran yang dibutuhkan pada tim proyek.');
+                    positionsGrid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
         }
     });
     </script>

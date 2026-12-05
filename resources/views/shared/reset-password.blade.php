@@ -124,7 +124,7 @@ main {
   position: relative;
 }
 .pw input {
-  padding-right: 100px;
+  padding-right: 46px;
 }
 .pw button.tg {
   position: absolute;
@@ -133,14 +133,20 @@ main {
   transform: translateY(-50%);
   border: 0;
   background: none;
-  color: var(--blue);
-  font: 700 12px 'Nunito', sans-serif;
-  padding: 6px 10px;
+  color: var(--mute);
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   border-radius: 8px;
+  transition: background 0.2s, color 0.2s;
 }
 .pw button.tg:hover {
   background: #eef0ff;
+  color: var(--blue);
 }
 .meter {
   display: grid;
@@ -290,7 +296,7 @@ main {
         <span>Kata Sandi Baru</span>
         <div class="pw">
           <input name="password" id="np" type="password" placeholder="Minimal 8 karakter" required autocomplete="new-password">
-          <button type="button" class="tg">Tampilkan</button>
+          <button type="button" class="tg" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <div class="meter" id="meter"><i></i><i></i><i></i><i></i></div>
         <div class="mt" id="mt"></div>
@@ -300,7 +306,7 @@ main {
         <span>Ulangi Kata Sandi Baru</span>
         <div class="pw">
           <input name="password_confirmation" type="password" placeholder="Konfirmasi kata sandi baru" required autocomplete="new-password">
-          <button type="button" class="tg">Tampilkan</button>
+          <button type="button" class="tg" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
       </label>
 
@@ -318,11 +324,15 @@ main {
 
 <script>
 // Toggle Password
+var eyeOpenSvg = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+var eyeOffSvg = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 [].forEach.call(document.querySelectorAll('.tg'), function(b) {
   b.addEventListener('click', function() {
     var i = b.parentNode.querySelector('input'), s = i.type === 'password';
     i.type = s ? 'text' : 'password';
-    b.textContent = s ? 'Sembunyikan' : 'Tampilkan';
+    b.innerHTML = s ? eyeOffSvg : eyeOpenSvg;
+    b.setAttribute('aria-label', s ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+    b.setAttribute('title', s ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
     i.focus();
   });
 });

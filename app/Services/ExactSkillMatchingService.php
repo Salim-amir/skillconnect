@@ -58,6 +58,7 @@ class ExactSkillMatchingService
         $query = DB::table('project_member')
             ->join('users', 'project_member.user_id', '=', 'users.id')
             ->where('project_member.project_id', $project->id)
+            ->where('project_member.user_id', '!=', $project->creator_id)
             ->where('project_member.peran', '!=', 'Project Creator / Leader')
             ->select(
                 'project_member.id as application_id',

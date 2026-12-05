@@ -380,19 +380,40 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
         <!-- 3 KOTAK FEE TERPISAH (SESUAI CATATAN REVISI) -->
         <div class="fee-boxes-grid">
             <div class="fee-card highlight">
-                <div class="fee-card-label">Total Fee Diterima (Lunas)</div>
+                <div class="fee-card-label">
+                    @if(auth()->check() && auth()->user()->role === 'creator')
+                        Total Dana Proyek Selesai (Lunas)
+                    @else
+                        Total Fee Diterima (Lunas)
+                    @endif
+                </div>
                 <div class="fee-amount">Rp {{ number_format($totalEarnedFee, 0, ',', '.') }}</div>
                 <div class="fee-badge-desc">
                     <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                    Dari proyek yang telah diselesaikan
+                    Sudah selesai &amp; dibayar lunas
                 </div>
             </div>
 
             <div class="fee-card">
-                <div class="fee-card-label">Fee Dalam Proses (Pending)</div>
+                <div class="fee-card-label">
+                    @if(auth()->check() && auth()->user()->role === 'creator')
+                        Dana Proyek Dalam Proses
+                    @else
+                        Fee Dalam Proses (Pending)
+                    @endif
+                </div>
                 <div class="fee-amount" style="color: #b37400;">Rp {{ number_format($pendingFee, 0, ',', '.') }}</div>
                 <div class="fee-badge-desc" style="color: #8b95b5;">
-                    Progres tugas: {{ $completedInProgressTasks ?? 0 }}/{{ $totalInProgressTasks ?? 0 }} selesai &bull; Menunggu proyek selesai &amp; pelunasan
+                    @php
+                        $pendingTaskLeft = max(0, ($totalInProgressTasks ?? 0) - ($completedInProgressTasks ?? 0));
+                    @endphp
+                    @if($pendingFee <= 0)
+                        Tidak ada fee yang sedang diproses
+                    @elseif($pendingTaskLeft > 0)
+                        Ada {{ $pendingTaskLeft }} tugas belum selesai. Cair saat proyek selesai &amp; lunas.
+                    @else
+                        Menunggu proyek diselesaikan &amp; dibayar lunas
+                    @endif
                 </div>
             </div>
 
@@ -407,7 +428,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 
         <!-- TABEL RIWAYAT PROYEK BERSIH (TANPA KOLOM FEE) -->
         <div class="history-section">
-            <div class="tabs-nav">
             <div class="tabs-nav">
                 @if($user->role === 'creator')
                     <button type="button" class="tab-btn active" style="cursor: default;">
@@ -438,6 +458,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                             <th>Pembuat Proyek</th>
                             <th>Peran / Posisi</th>
                             <th>Status Lamaran</th>
+                            <th>Status Tugas</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -465,13 +486,33 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                                         <span class="status-badge">{{ $jp->status_keanggotaan }}</span>
                                     @endif
                                 </td>
+                                <td style="white-space: nowrap;">
+                                    @if($jp->status_keanggotaan === 'Ditolak')
+                                        <span class="status-badge" style="background: #f1f5f9; color: #64748b; border: 1.5px solid #e2e8f0;">
+                                            Tidak Aktif
+                                        </span>
+                                    @elseif($jp->is_task_done)
+                                        <span class="status-badge" style="background: #e8f9ee; color: #0d8239; border: 1.5px solid #b6edc8;">
+                                            &#10003; Selesai
+                                        </span>
+                                    @else
+                                        <span class="status-badge" style="background: #fff4e5; color: #b45309; border: 1.5px solid #fed7aa;">
+                                            Belum
+                                        </span>
+                                    @endif
+                                </td>
                                 <td>
-                                    <a href="{{ route('proyek.detail', $jp->id) }}" class="btn-detail">Lihat Rincian</a>
+                                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                        @if($jp->status_keanggotaan === 'Diterima' && !$jp->is_task_done)
+                                            <a href="{{ route('proyek.tasks', $jp->id) }}" class="btn-detail" style="background: linear-gradient(90deg, #2b3a8f, #7b6cf6); color: #fff; border-color: transparent;">Task Board</a>
+                                        @endif
+                                        <a href="{{ route('proyek.detail', $jp->id) }}" class="btn-detail">Lihat Rincian</a>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" style="text-align: center; color: #9aa2cc; padding: 40px;">
+                                <td colspan="7" style="text-align: center; color: #9aa2cc; padding: 40px;">
                                     Belum ada proyek yang diikuti. Mulai cari proyek dan ajukan lamaran!
                                 </td>
                             </tr>

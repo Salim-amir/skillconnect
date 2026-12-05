@@ -241,30 +241,99 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
     background: #f7f8ff;
 }
 
-/* Filter Card */
+/* Compact Filter Card */
 .filter-card {
     background: #fff;
     border: 1.5px solid var(--line);
-    border-radius: 18px;
-    padding: 20px 24px;
-    margin-bottom: 28px;
-    box-shadow: 0 6px 20px -10px rgba(80,70,200,.15);
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 20px -10px rgba(80,70,200,.12);
 }
 
-.filter-form {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr auto;
-    gap: 14px;
+.filter-top-row {
+    display: flex;
     align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.filter-search-wrap {
+    flex: 1;
+    min-width: 210px;
+    position: relative;
+}
+.filter-search-wrap svg {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8d98c2;
+    pointer-events: none;
+}
+.filter-search-wrap .form-control {
+    padding-left: 38px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+.filter-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: #f8f9ff;
+    color: var(--ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s ease;
+    white-space: nowrap;
+}
+.filter-toggle-btn:hover,
+.filter-toggle-btn.active {
+    background: #eef0ff;
+    border-color: #7b6cf6;
+    color: #2b3a8f;
+}
+.filter-count-pill {
+    background: linear-gradient(135deg, #2b3a8f, #7b6cf6);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+}
+.filter-dropdown-panel {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1.5px dashed #e6e9fc;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+.filter-dropdown-panel.open {
+    display: grid;
+}
+.filter-field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #6b76a3;
+    margin-bottom: 5px;
 }
 
 .form-control {
     width: 100%;
-    padding: 12px 16px;
+    padding: 10px 14px;
     border: 1.5px solid var(--line);
     border-radius: 12px;
     font-family: 'Nunito', sans-serif;
-    font-size: 14.5px;
+    font-size: 14px;
     color: var(--ink);
     background: #fff;
     outline: none;
@@ -552,35 +621,50 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
             </div>
         </div>
 
-        <!-- FILTER PENCARIAN ADMIN -->
+        <!-- FILTER PENCARIAN ADMIN (RINGKAS) -->
+        @php
+            $adminFilterCount = (request('kategori') && request('kategori') !== 'Semua' ? 1 : 0) + (request('status') ? 1 : 0);
+        @endphp
         <div class="filter-card">
-            <form action="{{ route('proyek') }}" method="GET" class="filter-form">
-                <div>
-                    <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari judul proyek, creator, atau deskripsi...">
-                </div>
-                <div>
-                    <select name="kategori" class="form-control">
-                        <option value="Semua">Semua Kategori</option>
-                        <option value="Web Development" {{ request('kategori') == 'Web Development' ? 'selected' : '' }}>Web Development</option>
-                        <option value="Mobile App" {{ request('kategori') == 'Mobile App' ? 'selected' : '' }}>Mobile App</option>
-                        <option value="UI/UX Design" {{ request('kategori') == 'UI/UX Design' ? 'selected' : '' }}>UI/UX Design</option>
-                        <option value="Data Science & AI" {{ request('kategori') == 'Data Science & AI' ? 'selected' : '' }}>Data Science & AI</option>
-                        <option value="Digital Marketing" {{ request('kategori') == 'Digital Marketing' ? 'selected' : '' }}>Digital Marketing</option>
-                    </select>
-                </div>
-                <div>
-                    <select name="status" class="form-control">
-                        <option value="">Semua Status</option>
-                        <option value="Mencari Tim" {{ request('status') == 'Mencari Tim' ? 'selected' : '' }}>Mencari Tim</option>
-                        <option value="Berjalan" {{ request('status') == 'Berjalan' ? 'selected' : '' }}>Berjalan</option>
-                        <option value="Selesai" {{ request('status') == 'Selesai' ? 'selected' : '' }}>Selesai</option>
-                    </select>
-                </div>
-                <div>
-                    <button type="submit" class="btn pri">
-                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                        Cari
+            <form action="{{ route('proyek') }}" method="GET">
+                <div class="filter-top-row">
+                    <div class="filter-search-wrap">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari judul proyek, creator, atau deskripsi...">
+                    </div>
+                    <button type="button" class="filter-toggle-btn {{ $adminFilterCount > 0 ? 'active' : '' }}" onclick="toggleCompactFilter('adminFilterPanel', this)">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                        Filter
                     </button>
+                    <button type="submit" class="btn pri" style="padding: 10px 18px;">Cari</button>
+                </div>
+                <div id="adminFilterPanel" class="filter-dropdown-panel {{ $adminFilterCount > 0 ? 'open' : '' }}">
+                    <div class="filter-field">
+                        <label>Kategori</label>
+                        <select name="kategori" class="form-control">
+                            <option value="Semua">Semua Kategori</option>
+                            <option value="Web Development" {{ request('kategori') == 'Web Development' ? 'selected' : '' }}>Web Development</option>
+                            <option value="Mobile App" {{ request('kategori') == 'Mobile App' ? 'selected' : '' }}>Mobile App</option>
+                            <option value="UI/UX Design" {{ request('kategori') == 'UI/UX Design' ? 'selected' : '' }}>UI/UX Design</option>
+                            <option value="Data Science & AI" {{ request('kategori') == 'Data Science & AI' ? 'selected' : '' }}>Data Science & AI</option>
+                            <option value="Digital Marketing" {{ request('kategori') == 'Digital Marketing' ? 'selected' : '' }}>Digital Marketing</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label>Status</label>
+                        <select name="status" class="form-control">
+                            <option value="">Semua Status</option>
+                            <option value="Mencari Tim" {{ request('status') == 'Mencari Tim' ? 'selected' : '' }}>Mencari Tim</option>
+                            <option value="Berjalan" {{ request('status') == 'Berjalan' ? 'selected' : '' }}>Berjalan</option>
+                            <option value="Selesai" {{ request('status') == 'Selesai' ? 'selected' : '' }}>Selesai</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="submit" class="btn pri" style="padding: 10px 16px; flex:1;">Terapkan</button>
+                        @if(request('q') || $adminFilterCount > 0)
+                            <a href="{{ route('proyek') }}" class="btn outline" style="padding: 10px 14px;">Reset</a>
+                        @endif
+                    </div>
                 </div>
             </form>
         </div>
@@ -691,35 +775,50 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
             @endif
         </div>
 
-        <!-- FILTER & SEARCH -->
+        <!-- FILTER & SEARCH (RINGKAS) -->
+        @php
+            $userFilterCount = (request('kategori') && request('kategori') !== 'Semua' ? 1 : 0) + (request('skill_id') ? 1 : 0);
+        @endphp
         <div class="filter-card">
-            <form action="{{ route('proyek') }}" method="GET" class="filter-form">
-                <div>
-                    <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari judul proyek, kata kunci, atau deskripsi...">
-                </div>
-                <div>
-                    <select name="kategori" class="form-control">
-                        <option value="Semua">Semua Kategori</option>
-                        <option value="Web Development" {{ request('kategori') == 'Web Development' ? 'selected' : '' }}>Web Development</option>
-                        <option value="Mobile App" {{ request('kategori') == 'Mobile App' ? 'selected' : '' }}>Mobile App</option>
-                        <option value="UI/UX Design" {{ request('kategori') == 'UI/UX Design' ? 'selected' : '' }}>UI/UX Design</option>
-                        <option value="Data Science & AI" {{ request('kategori') == 'Data Science & AI' ? 'selected' : '' }}>Data Science & AI</option>
-                        <option value="Digital Marketing" {{ request('kategori') == 'Digital Marketing' ? 'selected' : '' }}>Digital Marketing</option>
-                    </select>
-                </div>
-                <div>
-                    <select name="skill_id" class="form-control">
-                        <option value="">Semua Skill</option>
-                        @foreach($allSkills as $sk)
-                            <option value="{{ $sk->id }}" {{ request('skill_id') == $sk->id ? 'selected' : '' }}>{{ $sk->nama_skill }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <button type="submit" class="btn pri">
-                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                        Cari
+            <form action="{{ route('proyek') }}" method="GET">
+                <div class="filter-top-row">
+                    <div class="filter-search-wrap">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari judul proyek, kata kunci, atau deskripsi...">
+                    </div>
+                    <button type="button" class="filter-toggle-btn {{ $userFilterCount > 0 ? 'active' : '' }}" onclick="toggleCompactFilter('userFilterPanel', this)">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                        Filter
                     </button>
+                    <button type="submit" class="btn pri" style="padding: 10px 18px;">Cari</button>
+                </div>
+                <div id="userFilterPanel" class="filter-dropdown-panel {{ $userFilterCount > 0 ? 'open' : '' }}">
+                    <div class="filter-field">
+                        <label>Kategori Proyek</label>
+                        <select name="kategori" class="form-control">
+                            <option value="Semua">Semua Kategori</option>
+                            <option value="Web Development" {{ request('kategori') == 'Web Development' ? 'selected' : '' }}>Web Development</option>
+                            <option value="Mobile App" {{ request('kategori') == 'Mobile App' ? 'selected' : '' }}>Mobile App</option>
+                            <option value="UI/UX Design" {{ request('kategori') == 'UI/UX Design' ? 'selected' : '' }}>UI/UX Design</option>
+                            <option value="Data Science & AI" {{ request('kategori') == 'Data Science & AI' ? 'selected' : '' }}>Data Science & AI</option>
+                            <option value="Digital Marketing" {{ request('kategori') == 'Digital Marketing' ? 'selected' : '' }}>Digital Marketing</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label>Kebutuhan Skill</label>
+                        <select name="skill_id" class="form-control">
+                            <option value="">Semua Skill</option>
+                            @foreach($allSkills as $sk)
+                                <option value="{{ $sk->id }}" {{ request('skill_id') == $sk->id ? 'selected' : '' }}>{{ $sk->nama_skill }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="submit" class="btn pri" style="padding: 10px 16px; flex:1;">Terapkan</button>
+                        @if(request('q') || $userFilterCount > 0)
+                            <a href="{{ route('proyek') }}" class="btn outline" style="padding: 10px 14px;">Reset</a>
+                        @endif
+                    </div>
                 </div>
             </form>
         </div>
@@ -822,5 +921,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 
     </main>
 
+    <script>
+    function toggleCompactFilter(panelId, btn) {
+        var panel = document.getElementById(panelId);
+        if (!panel) return;
+        var isOpen = panel.classList.toggle('open');
+        if (btn) btn.classList.toggle('active', isOpen);
+    }
+    </script>
 </body>
 </html>
