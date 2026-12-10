@@ -662,6 +662,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
     }
 }
 </style>
+    @include('shared.favicon')
 </head>
 <body>
 
@@ -718,6 +719,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                         <div style="font-size: 11.5px; font-weight: 700; color: #7b6cf6; text-transform: uppercase;">Creator Proyek</div>
                         <div style="font-weight: 700; color: var(--ink); font-size: 16px; overflow-wrap: break-word;">{{ $project->creator->name ?? 'Anonim' }}</div>
                         <div class="creator-email">{{ $project->creator->email ?? '' }}</div>
+                        @if(!empty($project->creator?->portofolio))
+                            <a href="{{ $project->creator->portofolio }}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:5px; margin-top:6px; font-size:12.5px; font-weight:700; color:#4f5fe0; text-decoration:underline;">
+                                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                Profil / Portofolio Creator
+                            </a>
+                        @endif
                     </div>
                 </div>
 

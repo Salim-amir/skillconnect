@@ -1627,6 +1627,7 @@
             }
         }
     </style>
+    @include('shared.favicon')
 </head>
 
 <body>

@@ -299,6 +299,7 @@ a { color: inherit; text-decoration: none; }
     .fb-note-input { width: 100%; min-width: 0; }
 }
 </style>
+    @include('shared.favicon')
 </head>
 <body>
 

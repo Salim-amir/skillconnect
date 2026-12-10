@@ -34,6 +34,6 @@ class FeedbackController extends Controller
             'status' => 'baru',
         ]);
 
-        return back()->with('success', 'Terima kasih! Masukan Anda berhasil dikirim ke tim admin.');
+        return back()->with('success', 'Terima kasih atas masukan Anda! Kami sangat menghargainya.');
     }
 }

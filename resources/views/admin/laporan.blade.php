@@ -755,6 +755,7 @@ a.page-btn:hover {
 }
 
 </style>
+    @include('shared.favicon')
 </head>
 <body>
     @include('shared.sidebar')

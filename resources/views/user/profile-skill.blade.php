@@ -761,6 +761,7 @@ textarea.form-control {
     box-shadow: 0 12px 24px -4px rgba(123, 108, 246, 0.65);
 }
 </style>
+    @include('shared.favicon')
 </head>
 <body>
 
@@ -805,9 +806,12 @@ textarea.form-control {
                 @if($user->role === 'admin')
                     <h1 class="page-title">Kelola Profil Administrator</h1>
                     <p class="page-desc">Kelola foto profil dan username akun administrator Anda.</p>
+                @elseif($user->role === 'creator')
+                    <h1 class="page-title">Kelola Profil Creator</h1>
+                    <p class="page-desc">Lengkapi identitas dan tautan profil/portofolio opsional untuk meningkatkan kepercayaan pelamar proyek.</p>
                 @else
                     <h1 class="page-title">Kelola Profil & Skill</h1>
-                    <p class="page-desc">Lengkapi identitas, tambahkan master skill & bukti portofolio untuk meningkatkan peluang proyek.</p>
+                    <p class="page-desc">Lengkapi identitas, tautan CV PDF, bukti portofolio, dan master skill untuk meningkatkan peluang proyek.</p>
                 @endif
             </div>
         </div>
@@ -882,6 +886,26 @@ textarea.form-control {
                             Kelola pengguna, pantau seluruh proyek, rekapitulasi transaksi, dan laporan sistem.
                         </div>
                     </div>
+                @elseif($user->role === 'creator')
+                    <!-- INFORMASI KHUSUS AKUN CREATOR -->
+                    <div class="info-row">
+                        <label>Peran Akun</label>
+                        <div class="val" style="font-size: 13.5px; color: #4b5686; line-height: 1.6;">
+                            <strong style="color: #1c2766;">Project Creator</strong> &mdash; Membuat proyek, memilih anggota tim, dan mengelola pendanaan Escrow.
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <label>Tautan Profil / Portofolio <span style="font-weight: 500; text-transform: none; color: #9aa2cc;">(Opsional)</span></label>
+                        @if($user->portofolio)
+                            <a href="{{ $user->portofolio }}" target="_blank" rel="noopener noreferrer" class="link-portfolio">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                {{ $user->portofolio }}
+                            </a>
+                        @else
+                            <div class="val" style="color: #9aa2cc; font-style: italic; font-size: 14px;">Belum ada tautan profil/portofolio (opsional).</div>
+                        @endif
+                    </div>
                 @else
                     <div class="info-row">
                         <label>Tautan CV</label>
@@ -948,16 +972,20 @@ textarea.form-control {
                         <svg width="22" height="22" fill="none" stroke="#7b6cf6" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                         @if($user->role === 'admin')
                             Edit Profil Administrator
+                        @elseif($user->role === 'creator')
+                            Edit Identitas Creator
                         @else
                             Edit Identitas & Master Skill
                         @endif
                     </h2>
                 </div>
 
-                <!-- Form tersembunyi untuk submit Tambah Master Skill -->
-                <form id="addSkillForm" action="{{ route('profile.skill.add') }}" method="POST" style="display:none;">
-                    @csrf
-                </form>
+                @if($user->role === 'member')
+                    <!-- Form tersembunyi untuk submit Tambah Master Skill -->
+                    <form id="addSkillForm" action="{{ route('profile.skill.add') }}" method="POST" style="display:none;">
+                        @csrf
+                    </form>
+                @endif
 
                 <!-- FORM UTAMA EDIT PROFIL -->
                 <form action="{{ route('profile.skill.update') }}" method="POST" enctype="multipart/form-data">
@@ -1000,108 +1028,120 @@ textarea.form-control {
                     </div>
 
                     @if($user->role !== 'admin')
-                        {{-- CV Link Section --}}
-                        <div class="form-group" id="cv-upload-section">
-                            <label for="cv_link">
-                                Tautan CV (Google Drive) @if($user->role !== 'creator')<span class="req">*</span>@else<span style="font-size: 12px; color: #64748b; font-weight: normal;">(Opsional untuk Creator)</span>@endif
-                            </label>
+                        @if($user->role === 'member')
+                            {{-- CV Link Section (Khusus Member) --}}
+                            <div class="form-group" id="cv-upload-section">
+                                <label for="cv_link">
+                                    Tautan CV (Google Drive) <span class="req">*</span>
+                                </label>
 
-                            {{-- Input link Google Drive --}}
-                            <div class="cv-link-input-wrap" id="profile_cv_wrapper">
-                                <div class="cv-link-icon">
-                                    <svg width="22" height="22" fill="none" stroke="#7b6cf6" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                                {{-- Input link Google Drive --}}
+                                <div class="cv-link-input-wrap" id="profile_cv_wrapper">
+                                    <div class="cv-link-icon">
+                                        <svg width="22" height="22" fill="none" stroke="#7b6cf6" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                                    </div>
+                                    <input type="url" id="cv_link" name="cv_link"
+                                        class="form-control"
+                                        style="border:none; outline:none; background:transparent; flex:1; padding:0;"
+                                        value="{{ old('cv_link', $user->cv_path) }}"
+                                        placeholder="https://drive.google.com/file/d/..."
+                                        pattern="https://drive\.google\.com/(file/d/|open\?id=).+"
+                                        title="Tautan harus berupa file dokumen PDF di Google Drive (https://drive.google.com/file/d/...)"
+                                        required>
                                 </div>
-                                <input type="url" id="cv_link" name="cv_link"
-                                    class="form-control"
-                                    style="border:none; outline:none; background:transparent; flex:1; padding:0;"
-                                    value="{{ old('cv_link', $user->cv_path) }}"
-                                    placeholder="https://drive.google.com/file/d/..."
-                                    pattern="https://drive\.google\.com/(file/d/|open\?id=).+"
-                                    title="Tautan harus berupa file dokumen PDF di Google Drive (https://drive.google.com/file/d/...)"
-                                    @if($user->role !== 'creator') required @endif>
-                            </div>
-                            <div id="profile_cv_feedback" style="display: none; margin-top: 8px; font-size: 12.5px; border-radius: 10px; padding: 9px 13px; line-height: 1.45;"></div>
+                                <div id="profile_cv_feedback" style="display: none; margin-top: 8px; font-size: 12.5px; border-radius: 10px; padding: 9px 13px; line-height: 1.45;"></div>
 
-                            {{-- Peringatan ketat ketentuan CV --}}
-                            <div class="cv-strict-notice" style="background: #fff8f0; border: 1.5px solid #fbd38d; border-radius: 12px; padding: 12px 14px; margin-top: 10px; font-size: 12.5px; color: #744210;">
-                                <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: #c05621; margin-bottom: 6px; font-size: 13px;">
-                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" style="flex-shrink:0;">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                                    </svg>
-                                    <span>Ketentuan Ketat Tautan CV (Wajib Berkas Dokumen PDF)</span>
+                                {{-- Peringatan ketat ketentuan CV --}}
+                                <div class="cv-strict-notice" style="background: #fff8f0; border: 1.5px solid #fbd38d; border-radius: 12px; padding: 12px 14px; margin-top: 10px; font-size: 12.5px; color: #744210;">
+                                    <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: #c05621; margin-bottom: 6px; font-size: 13px;">
+                                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" style="flex-shrink:0;">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                        </svg>
+                                        <span>Ketentuan Ketat Tautan CV (Wajib Berkas Dokumen PDF)</span>
+                                    </div>
+                                    <ul style="margin: 0; padding-left: 20px; line-height: 1.55; color: #744210;">
+                                        <li><strong>Khusus Google Drive:</strong> Wajib format tautan file resmi (<code>https://drive.google.com/file/d/...</code>).</li>
+                                        <li><strong>Wajib Format PDF:</strong> Hanya dokumen CV berformat <strong>PDF</strong> yang diizinkan. Dilarang menautkan link folder, foto/gambar (JPG/PNG), video, atau audio.</li>
+                                        <li><strong>Akses Terbuka:</strong> Pastikan izin file disetel ke <strong>"Siapa saja yang memiliki tautan" (Anyone with the link → Viewer)</strong> agar Project Creator dapat membuka berkas CV Anda.</li>
+                                    </ul>
                                 </div>
-                                <ul style="margin: 0; padding-left: 20px; line-height: 1.55; color: #744210;">
-                                    <li><strong>Khusus Google Drive:</strong> Wajib format tautan file resmi (<code>https://drive.google.com/file/d/...</code>).</li>
-                                    <li><strong>Wajib Format PDF:</strong> Hanya dokumen CV berformat <strong>PDF</strong> yang diizinkan. Dilarang menautkan link folder, foto/gambar (JPG/PNG), video, atau audio.</li>
-                                    <li><strong>Akses Terbuka:</strong> Pastikan izin file disetel ke <strong>"Siapa saja yang memiliki tautan" (Anyone with the link → Viewer)</strong> agar Project Creator dapat membuka berkas CV Anda.</li>
-                                </ul>
-                            </div>
 
-                            @error('cv_link')
-                                <p style="color: #e0244d; font-size: 12px; margin-top: 6px; font-weight: 600;">{{ $message }}</p>
-                            @enderror
-                            <div class="hint" style="margin-top: 8px;">
-                                Tautan CV ini akan ditampilkan di profil Anda dan dapat dilihat oleh Project Creator saat Anda melamar proyek.
+                                @error('cv_link')
+                                    <p style="color: #e0244d; font-size: 12px; margin-top: 6px; font-weight: 600;">{{ $message }}</p>
+                                @enderror
+                                <div class="hint" style="margin-top: 8px;">
+                                    Tautan CV ini akan ditampilkan di profil Anda dan dapat dilihat oleh Project Creator saat Anda melamar proyek.
+                                </div>
                             </div>
-                        </div>
+                        @endif
 
                         <div class="form-group">
-                            <label for="portofolio">Tautan Bukti Portofolio <span class="req">*</span></label>
-                            <input type="url" id="portofolio" name="portofolio" class="form-control" value="{{ old('portofolio', $user->portofolio) }}" placeholder="https://github.com/username atau https://behance.net/username">
-                            <div class="hint">Harus format tautan URL valid (misal: GitHub, Figma, Dribbble, atau Website Personal).</div>
+                            <label for="portofolio">
+                                @if($user->role === 'creator')
+                                    Tautan Profil / Portofolio <span style="font-size: 12px; color: #64748b; font-weight: normal;">(Opsional)</span>
+                                @else
+                                    Tautan Bukti Portofolio <span class="req">*</span>
+                                @endif
+                            </label>
+                            <input type="url" id="portofolio" name="portofolio" class="form-control" value="{{ old('portofolio', $user->portofolio) }}" placeholder="{{ $user->role === 'creator' ? 'https://linkedin.com/in/username atau website organisasi/karya' : 'https://github.com/username atau https://behance.net/username' }}">
+                            <div class="hint">
+                                {{ $user->role === 'creator' ? 'Opsional: tampilkan tautan LinkedIn, website, atau karya Anda untuk menambah kepercayaan calon anggota tim.' : 'Harus format tautan URL valid (misal: GitHub, Figma, Dribbble, atau Website Personal).' }}
+                            </div>
                         </div>
 
-                    <!-- SEKSI PENGELOLAAN SKILL (MASTER SKILL & CUSTOM SKILL BERDAMPINGAN ATAS-BAWAH) -->
-                    <div style="margin-top: 28px; padding-top: 20px; border-top: 1.5px dashed #d6d9fb;">
-                        <label style="font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
-                            <svg width="18" height="18" fill="none" stroke="#7b6cf6" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                            Keahlian & Spesialisasi (Skills)
-                        </label>
+                    @if($user->role === 'member')
+                        <!-- SEKSI PENGELOLAAN SKILL (KHUSUS MEMBER) -->
+                        <div style="margin-top: 28px; padding-top: 20px; border-top: 1.5px dashed #d6d9fb;">
+                            <label style="font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+                                <svg width="18" height="18" fill="none" stroke="#7b6cf6" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                Keahlian & Spesialisasi (Skills)
+                            </label>
 
-                        <!-- 1. TAMBAH MASTER SKILL (ATAS) -->
-                        <div class="skill-adder-box" style="margin-bottom: 16px;">
-                            <h4 style="font-size: 14px; margin-bottom: 10px;">
-                                <svg width="16" height="16" fill="none" stroke="#2b3a8f" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                                Tambah Master Skill ke Profil
-                            </h4>
-                            <div class="skill-adder-grid">
-                                <div>
-                                    <select name="skill_id" form="addSkillForm" class="form-control" required>
-                                        <option value="" disabled selected>-- Pilih Master Skill --</option>
-                                        @foreach($masterSkills as $ms)
-                                            <option value="{{ $ms->id }}">{{ $ms->nama_skill }}</option>
-                                        @endforeach
-                                    </select>
+                            <!-- 1. TAMBAH MASTER SKILL (ATAS) -->
+                            <div class="skill-adder-box" style="margin-bottom: 16px;">
+                                <h4 style="font-size: 14px; margin-bottom: 10px;">
+                                    <svg width="16" height="16" fill="none" stroke="#2b3a8f" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                                    Tambah Master Skill ke Profil
+                                </h4>
+                                <div class="skill-adder-grid">
+                                    <div>
+                                        <select name="skill_id" form="addSkillForm" class="form-control" required>
+                                            <option value="" disabled selected>-- Pilih Master Skill --</option>
+                                            @foreach($masterSkills as $ms)
+                                                <option value="{{ $ms->id }}">{{ $ms->nama_skill }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <select name="tingkat_keahlian" form="addSkillForm" class="form-control" required>
+                                            <option value="Beginner">Beginner</option>
+                                            <option value="Intermediate" selected>Intermediate</option>
+                                            <option value="Advanced">Advanced</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" form="addSkillForm" class="btn pri" style="padding: 12px 18px;">
+                                        + Tambah
+                                    </button>
                                 </div>
-                                <div>
-                                    <select name="tingkat_keahlian" form="addSkillForm" class="form-control" required>
+                            </div>
+
+                            <!-- 2. TAMBAH CUSTOM SKILL (BAWAH) -->
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label style="font-size: 13.5px; font-weight: 700; color: #4b5686; margin-bottom: 6px; display: block;">
+                                    Atau Tambah Custom Skill Khusus (Opsional):
+                                </label>
+                                <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px;">
+                                    <input type="text" name="custom_skill" class="form-control" placeholder="Nama skill baru...">
+                                    <select name="custom_level" class="form-control">
                                         <option value="Beginner">Beginner</option>
                                         <option value="Intermediate" selected>Intermediate</option>
                                         <option value="Advanced">Advanced</option>
                                     </select>
                                 </div>
-                                <button type="submit" form="addSkillForm" class="btn pri" style="padding: 12px 18px;">
-                                    + Tambah
-                                </button>
+                                <div class="hint" style="margin-top: 4px;">Custom skill baru akan tersimpan saat Anda menekan tombol "Simpan Perubahan".</div>
                             </div>
                         </div>
-
-                        <!-- 2. TAMBAH CUSTOM SKILL (BAWAH) -->
-                        <div class="form-group" style="margin-bottom: 0;">
-                            <label style="font-size: 13.5px; font-weight: 700; color: #4b5686; margin-bottom: 6px; display: block;">
-                                Atau Tambah Custom Skill Khusus (Opsional):
-                            </label>
-                            <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px;">
-                                <input type="text" name="custom_skill" class="form-control" placeholder="Nama skill baru...">
-                                <select name="custom_level" class="form-control">
-                                    <option value="Beginner">Beginner</option>
-                                    <option value="Intermediate" selected>Intermediate</option>
-                                    <option value="Advanced">Advanced</option>
-                                </select>
-                            </div>
-                            <div class="hint" style="margin-top: 4px;">Custom skill baru akan tersimpan saat Anda menekan tombol "Simpan Perubahan".</div>
-                        </div>
-                    </div>
+                    @endif
                     @endif
 
                     <div style="margin-top: 32px; display: flex; justify-content: flex-end; gap: 14px;">

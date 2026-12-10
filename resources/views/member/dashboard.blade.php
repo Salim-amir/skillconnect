@@ -503,6 +503,7 @@ button { font-family: inherit; }
     }
 }
 </style>
+    @include('shared.favicon')
 </head>
 <body>
 

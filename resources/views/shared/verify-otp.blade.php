@@ -172,6 +172,7 @@ input:focus {
 }
 .back-link:hover { color: var(--ink); text-decoration: underline; }
 </style>
+    @include('shared.favicon')
 </head>
 <body>
   <main class="otp-card">

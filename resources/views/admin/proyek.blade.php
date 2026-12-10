@@ -326,6 +326,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 }
 
 </style>
+    @include('shared.favicon')
 </head>
 <body>
 

@@ -491,6 +491,7 @@ a { color: inherit; text-decoration: none; }
   .card-panel { padding: 24px 16px; border-radius: 20px; }
 }
 </style>
+    @include('shared.favicon')
 </head>
 <body>
 

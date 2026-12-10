@@ -149,9 +149,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 
 /* Alerts */
 .alert {
+    width: 100%;
+    max-width: 900px;
     padding: 14px 20px;
     border-radius: 12px;
-    margin-bottom: 24px;
+    margin: 0 auto 24px;
     font-size: 14.5px;
     font-weight: 600;
     display: flex;
@@ -161,7 +163,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 .alert-danger { background: #ffe8ec; color: #cf113b; border: 1.5px solid #fec0cc; }
 
 /* Page Header */
-.page-header { margin-bottom: 24px; }
+.page-header {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto 24px;
+}
 .page-title {
     font-family: 'Fredoka', sans-serif;
     font-size: 30px;
@@ -176,7 +182,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
     border-radius: 20px;
     box-shadow: 0 10px 32px -16px rgba(80,70,200,.25);
     padding: 36px 40px;
-    max-width: 860px;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
 }
 
 .form-section-title {
@@ -315,6 +323,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
     .form-actions button, .form-actions a { width: 100%; text-align: center; justify-content: center; }
 }
 </style>
+    @include('shared.favicon')
 </head>
 <body>
 

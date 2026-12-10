@@ -234,6 +234,7 @@ main {
   text-decoration: underline;
 }
 </style>
+    @include('shared.favicon')
 </head>
 <body>
 

@@ -136,6 +136,7 @@
             font-size: 13px;
         }
     </style>
+    @include('shared.favicon')
 </head>
 <body>
 

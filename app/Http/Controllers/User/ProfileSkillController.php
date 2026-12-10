@@ -195,7 +195,7 @@ class ProfileSkillController extends Controller
 
             DB::commit();
 
-            return redirect()->route('profile.skill')->with('success', 'Profil dan keahlian berhasil diperbarui!');
+            return redirect()->route('profile.skill')->with('success', $isCreator ? 'Profil Creator berhasil diperbarui!' : 'Profil dan keahlian berhasil diperbarui!');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->withInput()->with('error', 'Gagal menyimpan perubahan: ' . $e->getMessage());
