@@ -22,6 +22,7 @@ class Project extends Model
         'demo_url',
         'docs_url',
         'status_project',
+        'selesai_at',
     ];
 
     /**
@@ -31,6 +32,7 @@ class Project extends Model
     {
         return [
             'posisi_dibutuhkan' => 'array',
+            'selesai_at' => 'datetime',
         ];
     }
 

@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class FeeCalculationService
 {
@@ -27,20 +29,25 @@ class FeeCalculationService
             return $this->calculateForCreator($user);
         }
 
+        $selectColumns = [
+            'project_member.project_id',
+            'project_member.nominal_fee',
+            'project_member.updated_at as member_updated_at',
+            'projects.budget',
+            'projects.status_project',
+            'projects.updated_at as project_updated_at',
+        ];
+
+        if (Schema::hasColumn('projects', 'selesai_at')) {
+            $selectColumns[] = 'projects.selesai_at';
+        }
+
         $memberships = DB::table('project_member')
             ->join('projects', 'project_member.project_id', '=', 'projects.id')
             ->where('project_member.user_id', $user->id)
             ->where('project_member.peran', '!=', 'Project Creator / Leader')
             ->where('project_member.status_keanggotaan', 'Diterima')
-            ->select(
-                'project_member.project_id',
-                'project_member.nominal_fee',
-                'project_member.updated_at as member_updated_at',
-                'projects.budget',
-                'projects.status_project',
-                'projects.selesai_at',
-                'projects.updated_at as project_updated_at'
-            )
+            ->select($selectColumns)
             ->get();
 
         if ($memberships->isEmpty()) {
@@ -127,7 +134,7 @@ class FeeCalculationService
 
                 $paidAt = $m->selesai_at ?? $m->project_updated_at ?? $m->member_updated_at;
                 if ($paidAt) {
-                    $dt = \Carbon\Carbon::parse($paidAt);
+                    $dt = Carbon::parse($paidAt);
                     if ($dt->year === now()->year) {
                         $monthlyTotals[$dt->month] = ($monthlyTotals[$dt->month] ?? 0) + $earnedForProject;
                     }
@@ -145,7 +152,7 @@ class FeeCalculationService
             $totalEarnedFee += $earnedDirect;
 
             if ($earnedDirect > 0 && $m->member_updated_at) {
-                $dt = \Carbon\Carbon::parse($m->member_updated_at);
+                $dt = Carbon::parse($m->member_updated_at);
                 if ($dt->year === now()->year) {
                     $monthlyTotals[$dt->month] = ($monthlyTotals[$dt->month] ?? 0) + $earnedDirect;
                 }
@@ -185,7 +192,7 @@ class FeeCalculationService
     {
         $projects = DB::table('projects')
             ->where('creator_id', $user->id)
-            ->select('id', 'budget', 'status_project', 'selesai_at', 'updated_at')
+            ->select('id', 'budget', 'status_project', 'updated_at')
             ->get();
 
         if ($projects->isEmpty()) {
