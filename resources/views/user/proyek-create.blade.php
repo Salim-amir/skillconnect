@@ -447,9 +447,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                     </div>
 
                     <div class="form-group">
-                        <label for="max_members">Kebutuhan Maksimal Anggota Tim <span style="font-size: 12px; color: #64748b; font-weight: normal;">(Opsional)</span></label>
-                        <input type="number" id="max_members" name="max_members" class="form-control" value="{{ old('max_members', 3) }}" min="1" max="50" placeholder="Contoh: 3">
-                        <div class="hint">Batas maksimal anggota yang akan diterima (pelamar tetap bebas mendaftar).</div>
+                        <label for="max_members">Kebutuhan Maksimal Anggota Tim <span class="req">*</span></label>
+                        <input type="number" id="max_members" name="max_members" class="form-control" value="{{ old('max_members', 3) }}" min="1" max="50" required placeholder="Contoh: 3">
+                        <div class="hint">Batas maksimal anggota yang diterima. Jika kuota sudah terpenuhi, pelamar baru otomatis tidak dapat melamar.</div>
                     </div>
                 </div>
 

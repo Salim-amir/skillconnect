@@ -156,7 +156,7 @@ class ProyekController extends Controller
             'action' => 'required|in:terima,tolak',
         ]);
 
-        $maxSlots = $project->max_members ? (int) $project->max_members : (int) $request->input('max_slots', 3);
+        $maxSlots = $project->effectiveMaxMembers();
         $currentAccepted = DB::table('project_member')
             ->where('project_id', $project->id)
             ->where('status_keanggotaan', 'Diterima')
@@ -310,17 +310,20 @@ class ProyekController extends Controller
             return redirect()->back()->with('info', 'Anda sudah pernah mengajukan lamaran untuk proyek ini (Status: '.ucfirst($existing->status_keanggotaan).').');
         }
 
-        if ($project->max_members) {
-            $acceptedCount = DB::table('project_member')
-                ->where('project_id', $project->id)
-                ->where('status_keanggotaan', 'Diterima')
-                ->where('user_id', '!=', $project->creator_id)
-                ->where('peran', '!=', 'Project Creator / Leader')
-                ->count();
+        if ($project->status_project === 'Selesai') {
+            return redirect()->back()->with('error', 'Maaf, proyek ini sudah selesai dan tidak menerima lamaran baru.');
+        }
 
-            if ($acceptedCount >= (int) $project->max_members) {
-                return redirect()->back()->with('error', 'Maaf, kuota pendaftaran anggota untuk proyek ini sudah penuh.');
-            }
+        $effectiveMax = $project->effectiveMaxMembers();
+        $acceptedCount = DB::table('project_member')
+            ->where('project_id', $project->id)
+            ->where('status_keanggotaan', 'Diterima')
+            ->where('user_id', '!=', $project->creator_id)
+            ->where('peran', '!=', 'Project Creator / Leader')
+            ->count();
+
+        if ($acceptedCount >= $effectiveMax) {
+            return redirect()->back()->with('error', 'Maaf, kuota pendaftaran anggota untuk proyek ini sudah penuh ('.$acceptedCount.'/'.$effectiveMax.').');
         }
 
         $cvValidationRule = function ($attribute, $value, $fail) {
@@ -494,7 +497,7 @@ class ProyekController extends Controller
                 'posisi_dibutuhkan' => $cleanPositions,
                 'deskripsi' => $validated['deskripsi'],
                 'budget' => $validated['budget'],
-                'max_members' => $validated['max_members'] ?? null,
+                'max_members' => $validated['max_members'] ?? 3,
                 'status_project' => 'Mencari Tim',
             ]);
 

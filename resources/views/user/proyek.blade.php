@@ -850,23 +850,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                         </div>
 
                         @php
-                            $acceptedMemberCount = $p->members->filter(function ($m) {
-                                return $m->pivot->status_keanggotaan === 'Diterima' && $m->pivot->peran !== 'Project Creator / Leader';
+                            $effectiveMax = $p->effectiveMaxMembers();
+                            $acceptedMemberCount = $p->members->filter(function ($m) use ($p) {
+                                return (int) $m->id !== (int) $p->creator_id
+                                    && $m->pivot->status_keanggotaan === 'Diterima'
+                                    && $m->pivot->peran !== 'Project Creator / Leader';
                             })->count();
-                            $applicantCount = $p->members->filter(function ($m) {
-                                return $m->pivot->peran !== 'Project Creator / Leader';
-                            })->count();
+                            $isQuotaFull = $acceptedMemberCount >= $effectiveMax;
                         @endphp
-                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; font-size: 12px; font-weight: 700;">
-                            @if($p->max_members)
-                                @php $remainingSlots = max(0, (int) $p->max_members - $acceptedMemberCount); @endphp
-                                <span style="display: inline-flex; align-items: center; gap: 5px; background: {{ $remainingSlots > 0 ? '#eef2ff' : '#fff1f2' }}; color: {{ $remainingSlots > 0 ? '#3730a3' : '#be123c' }}; padding: 4px 10px; border-radius: 8px; border: 1px solid {{ $remainingSlots > 0 ? '#c7d2fe' : '#fecdd3' }};">
-                                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                    Kuota: {{ $acceptedMemberCount }}/{{ $p->max_members }} ({{ $remainingSlots > 0 ? 'Sisa ' . $remainingSlots : 'Penuh' }})
-                                </span>
-                            @endif
-                            <span style="display: inline-flex; align-items: center; gap: 4px; background: #f8fafc; color: #475569; padding: 4px 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                                {{ $applicantCount }} Pelamar
+                        <div style="display: flex; align-items: center; margin-bottom: 14px; font-size: 12px; font-weight: 700;">
+                            <span style="display: inline-flex; align-items: center; gap: 5px; background: {{ $isQuotaFull ? '#fff1f2' : '#f8fafc' }}; color: {{ $isQuotaFull ? '#be123c' : '#475569' }}; padding: 4px 10px; border-radius: 8px; border: 1px solid {{ $isQuotaFull ? '#fecdd3' : '#e2e8f0' }};">
+                                {{ $acceptedMemberCount }}/{{ $effectiveMax }} {{ $isQuotaFull ? 'Penuh' : 'Anggota' }}
                             </span>
                         </div>
                     </div>
@@ -891,6 +885,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                                     <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                                     Sudah Melamar
                                 </span>
+                            @elseif($p->status_project === 'Selesai')
+                                <a href="{{ route('proyek.detail', $p->id) }}" class="btn outline" style="padding: 8px 16px; font-size: 13.5px; color: #059669; border-color: #a7f3d0; background: #ecfdf5;">
+                                    Lihat Detail
+                                </a>
+                            @elseif($isQuotaFull)
+                                <a href="{{ route('proyek.detail', $p->id) }}" class="btn outline" style="padding: 8px 16px; font-size: 13.5px; color: #be123c; border-color: #fecdd3; background: #fff1f2;">
+                                    Kuota Penuh
+                                </a>
                             @else
                                 <a href="{{ route('proyek.detail', $p->id) }}" class="btn outline" style="padding: 8px 16px; font-size: 13.5px;">
                                     Lihat Detail & Gabung →
