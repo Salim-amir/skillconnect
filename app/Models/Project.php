@@ -140,6 +140,14 @@ class Project extends Model
         return self::defaultRolePresets();
     }
 
+    /**
+     * Mengembalikan kuota maksimal anggota tim efektif (default 3 jika belum disetel).
+     */
+    public function effectiveMaxMembers(): int
+    {
+        return max(1, (int) ($this->max_members ?? 3));
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id');

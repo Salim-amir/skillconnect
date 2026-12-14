@@ -754,17 +754,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 
                 <!-- ANGGOTA TIM RESMI YANG DITERIMA (ACCEPTED) -->
                 @php
+                    $effectiveMax = $project->effectiveMaxMembers();
                     $acceptedNonCreatorCount = $acceptedMembers->filter(fn ($mem) => (int) $mem->user_id !== (int) $project->creator_id && $mem->peran !== 'Project Creator / Leader')->count();
-                    $remainingSlots = $project->max_members ? max(0, (int) $project->max_members - $acceptedNonCreatorCount) : null;
-                    $isQuotaFull = $project->max_members && $remainingSlots === 0;
+                    $remainingSlots = max(0, $effectiveMax - $acceptedNonCreatorCount);
+                    $isQuotaFull = $remainingSlots === 0;
+                    $isProjectClosed = $project->status_project === 'Selesai';
                 @endphp
                 <div class="section-label" style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                     <span>Anggota Tim Resmi ({{ $acceptedMembers->count() }})</span>
-                    @if($project->max_members)
-                        <span style="font-size: 12px; font-weight: 700; color: {{ $isQuotaFull ? '#be123c' : '#3730a3' }}; background: {{ $isQuotaFull ? '#fff1f2' : '#eef2ff' }}; padding: 4px 12px; border-radius: 8px; border: 1px solid {{ $isQuotaFull ? '#fecdd3' : '#c7d2fe' }};">
-                            Kuota Tim: {{ $acceptedNonCreatorCount }}/{{ $project->max_members }} Orang ({{ $isQuotaFull ? 'Kuota Penuh' : 'Sisa ' . $remainingSlots . ' slot' }})
-                        </span>
-                    @endif
+                    <span style="font-size: 12px; font-weight: 700; color: {{ $isQuotaFull ? '#be123c' : '#3730a3' }}; background: {{ $isQuotaFull ? '#fff1f2' : '#eef2ff' }}; padding: 4px 12px; border-radius: 8px; border: 1px solid {{ $isQuotaFull ? '#fecdd3' : '#c7d2fe' }};">
+                        Kuota Tim: {{ $acceptedNonCreatorCount }}/{{ $effectiveMax }} Orang ({{ $isQuotaFull ? 'Kuota Penuh' : 'Sisa ' . $remainingSlots . ' slot' }})
+                    </span>
                 </div>
                 <div style="margin-top: 8px;">
                     @forelse($acceptedMembers as $mem)
@@ -1075,13 +1075,22 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
                                 @endif
                             </div>
                         </div>
+                    @elseif($isProjectClosed)
+                        <div class="card" style="border: 1.5px solid #a7f3d0; background: #ecfdf5; text-align: center; padding: 28px 20px;">
+                            <h3 style="font-family: 'Fredoka', sans-serif; font-size: 20px; color: #065f46; margin-bottom: 8px;">
+                                Pendaftaran Ditutup
+                            </h3>
+                            <p style="font-size: 13.5px; color: #047857; margin: 0;">
+                                Proyek ini sudah berstatus <strong>Selesai</strong> sehingga tidak lagi menerima lamaran anggota baru.
+                            </p>
+                        </div>
                     @elseif($isQuotaFull)
                         <div class="card" style="border: 1.5px solid #fecdd3; background: #fff1f2; text-align: center; padding: 28px 20px;">
                             <h3 style="font-family: 'Fredoka', sans-serif; font-size: 20px; color: #be123c; margin-bottom: 8px;">
-                                Kuota Pendaftaran Penuh
+                                Kuota Pendaftaran Penuh ({{ $acceptedNonCreatorCount }}/{{ $effectiveMax }})
                             </h3>
                             <p style="font-size: 13.5px; color: #9f1239; margin: 0;">
-                                Proyek ini telah memenuhi batas maksimal anggota tim ({{ $project->max_members }} orang). Anda dapat mencari proyek lain yang masih membuka kuota pendaftaran.
+                                Proyek ini telah memenuhi batas maksimal anggota tim ({{ $effectiveMax }} orang). Anda dapat mencari proyek lain yang masih membuka kuota pendaftaran.
                             </p>
                         </div>
                     @else
