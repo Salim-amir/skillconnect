@@ -201,10 +201,8 @@ input:focus {
       <div class="alert alert-error">{{ $errors->first() }}</div>
     @endif
 
-    @if(session('otp_preview_code'))
-      <div class="alert alert-info">
-        Mode Mail Log Aktif — Kode OTP Anda: <strong style="font-size:15px; letter-spacing:2px;">{{ session('otp_preview_code') }}</strong>
-      </div>
+    @if(session('mail_log_notice'))
+      <div class="alert alert-info">{{ session('mail_log_notice') }}</div>
     @endif
 
     <form action="{{ route('verification.otp.verify') }}" method="POST">

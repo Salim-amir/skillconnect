@@ -46,7 +46,7 @@ class AuthController extends Controller
         ]);
 
         // Generate kode OTP 6 digit untuk verifikasi email
-        $otpCode = $this->issueEmailOtp($user);
+        $otpSent = $this->issueEmailOtp($user);
 
         if ($request->expectsJson()) {
             $token = $user->createToken('auth_token')->plainTextToken;
@@ -64,11 +64,18 @@ class AuthController extends Controller
             $request->session()->forget('url.intended');
         }
 
-        $redirect = redirect()->route('verification.otp.form', ['email' => $user->email])
-            ->with('success', 'Registrasi berhasil! Kode OTP 6 digit telah dikirim ke email @gmail.com Anda.');
+        $redirect = redirect()->route('verification.otp.form', ['email' => $user->email]);
+
+        if (! $otpSent) {
+            return $redirect->withErrors([
+                'otp' => 'Registrasi berhasil, tetapi pengiriman email OTP gagal. Pastikan konfigurasi SMTP di .env sudah aktif lalu klik Kirim Ulang OTP.',
+            ]);
+        }
+
+        $redirect->with('success', 'Registrasi berhasil! Kode OTP 6 digit telah dikirim ke email @gmail.com Anda.');
 
         if (config('mail.default') === 'log') {
-            $redirect->with('otp_preview_code', $otpCode);
+            $redirect->with('mail_log_notice', 'Pengiriman email masih dalam mode log lokal (.env MAIL_MAILER=log). Aktifkan SMTP agar OTP terkirim langsung ke kotak masuk Gmail.');
         }
 
         return $redirect;
@@ -77,7 +84,7 @@ class AuthController extends Controller
     /**
      * Membuat & mengirimkan kode OTP verifikasi email ke pengguna.
      */
-    protected function issueEmailOtp(User $user): string
+    protected function issueEmailOtp(User $user): bool
     {
         $otpCode = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
@@ -88,11 +95,13 @@ class AuthController extends Controller
 
         try {
             $user->notify(new EmailOtpNotification($otpCode));
+
+            return true;
         } catch (\Throwable $e) {
             Log::error('Gagal mengirim email OTP verifikasi: '.$e->getMessage());
-        }
 
-        return $otpCode;
+            return false;
+        }
     }
 
     public function login(Request $request)
@@ -152,21 +161,21 @@ class AuthController extends Controller
             // Pastikan email sudah terverifikasi sebelum masuk (kecuali akun admin utama)
             if (! $user->isEmailVerificationExempt() && ! $user->hasVerifiedEmail()) {
                 $unverifiedEmail = $user->email;
-                $otpCode = $this->issueEmailOtp($user);
+                $otpSent = $this->issueEmailOtp($user);
 
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
+                $errorMsg = $otpSent
+                    ? 'Email Anda belum diverifikasi. Silakan masukkan kode OTP yang telah dikirim ke email @gmail.com Anda.'
+                    : 'Email Anda belum diverifikasi dan pengiriman email OTP gagal. Pastikan konfigurasi SMTP di .env sudah aktif.';
+
                 $redirect = redirect('/?role='.$requestedRole.'#masuk')
-                    ->withErrors(['email' => 'Email Anda belum diverifikasi. Silakan masukkan kode OTP yang telah dikirim ke email @gmail.com Anda.'])
+                    ->withErrors(['email' => $errorMsg])
                     ->with('unverified_email', $unverifiedEmail)
                     ->with('otp_verify_url', route('verification.otp.form', ['email' => $unverifiedEmail]))
                     ->withInput($request->only('email', 'login_role'));
-
-                if (config('mail.default') === 'log') {
-                    $redirect->with('otp_preview_code', $otpCode);
-                }
 
                 return $redirect;
             }
@@ -270,13 +279,20 @@ class AuthController extends Controller
                 ->with('success', 'Email Anda sudah terverifikasi. Silakan langsung masuk.');
         }
 
-        $otpCode = $this->issueEmailOtp($user);
+        $otpSent = $this->issueEmailOtp($user);
 
-        $redirect = redirect()->route('verification.otp.form', ['email' => $user->email])
-            ->with('success', 'Kode OTP baru telah dikirim ke email @gmail.com Anda.');
+        $redirect = redirect()->route('verification.otp.form', ['email' => $user->email]);
+
+        if (! $otpSent) {
+            return $redirect->withErrors([
+                'otp' => 'Gagal mengirim email OTP. Pastikan konfigurasi SMTP email di .env sudah benar.',
+            ]);
+        }
+
+        $redirect->with('success', 'Kode OTP baru telah dikirim ke email @gmail.com Anda. Silakan cek kotak masuk atau folder Spam.');
 
         if (config('mail.default') === 'log') {
-            $redirect->with('otp_preview_code', $otpCode);
+            $redirect->with('mail_log_notice', 'Pengiriman email masih dalam mode log lokal (.env MAIL_MAILER=log). Aktifkan SMTP agar OTP terkirim langsung ke kotak masuk Gmail.');
         }
 
         return $redirect;
