@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\UserDeletionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class PenggunaController extends Controller
 {
@@ -26,6 +28,16 @@ class PenggunaController extends Controller
         $isSearchActive = mb_strlen($search) >= 3;
 
         $users = User::with('skills')
+            ->withCount([
+                'createdProjects',
+                'joinedProjects',
+                'createdProjects as active_paid_created_projects_count' => function ($query) {
+                    $query->where('status_project', '!=', 'Selesai')
+                        ->whereHas('transactions', function ($txQuery) {
+                            $txQuery->where('status_pembayaran', 'lunas');
+                        });
+                },
+            ])
             ->when($isSearchActive, function ($query) use ($search) {
                 $query->where('name', 'like', '%'.$search.'%');
             })
@@ -93,20 +105,52 @@ class PenggunaController extends Controller
     }
 
     /**
-     * Menghapus pengguna.
+     * Menghapus pengguna beserta seluruh data proyek dan keanggotaan tim terkait.
      */
-    public function destroy($id)
+    public function destroy($id, UserDeletionService $userDeletionService)
     {
         $user = User::findOrFail($id);
 
-        // Cegah admin menghapus akunnya sendiri
+        // Cegah admin menghapus akunnya sendiri atau akun berstatus Administrator
         if (auth()->check() && auth()->id() === $user->id) {
             return redirect()->route('admin.pengguna')->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }
 
-        $user->delete();
+        if (strtolower((string) $user->role) === 'admin') {
+            return redirect()->route('admin.pengguna')->with('error', 'Akun dengan status Administrator tidak dapat dihapus.');
+        }
 
-        return redirect()->route('admin.pengguna')->with('success', 'Pengguna berhasil dihapus.');
+        $activePaidProjectsCount = $userDeletionService->countActivePaidCreatedProjects($user);
+        if ($activePaidProjectsCount > 0) {
+            return redirect()->route('admin.pengguna')->with(
+                'error',
+                "Akun ini tidak dapat dihapus karena memiliki {$activePaidProjectsCount} proyek aktif yang sudah dibayar lunas dan belum selesai (sistem belum memiliki fitur refund)."
+            );
+        }
+
+        try {
+            $summary = $userDeletionService->delete($user);
+        } catch (RuntimeException $e) {
+            return redirect()->route('admin.pengguna')->with('error', $e->getMessage());
+        }
+
+        $details = [];
+        if ($summary['deleted_projects'] > 0) {
+            $details[] = "{$summary['deleted_projects']} proyek yang dibuat ikut dihapus";
+        }
+        if ($summary['removed_memberships'] > 0) {
+            $details[] = "dikeluarkan dari {$summary['removed_memberships']} tim proyek";
+        }
+        if ($summary['reassigned_tasks'] > 0) {
+            $details[] = "{$summary['reassigned_tasks']} task dialihkan ke Creator proyek";
+        }
+
+        $message = 'Pengguna berhasil dihapus.';
+        if (! empty($details)) {
+            $message = 'Pengguna berhasil dihapus ('.implode(', ', $details).').';
+        }
+
+        return redirect()->route('admin.pengguna')->with('success', $message);
     }
 
     /**

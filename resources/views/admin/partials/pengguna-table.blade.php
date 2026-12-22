@@ -62,12 +62,20 @@
                         @endif
 
                         @if(strtolower($user->role) !== 'admin' && $user->id !== Auth::id())
-                            <button type="button" class="action-link delete"
-                                onclick="openDeleteModal(this)"
-                                data-id="{{ $user->id }}"
-                                data-name="{{ $user->name }}"
-                                data-email="{{ $user->email }}"
-                                data-url="{{ route('pengguna.destroy', $user->id) }}">Hapus</button>
+                            @if(($user->active_paid_created_projects_count ?? 0) > 0)
+                                <button type="button" class="action-link delete disabled" disabled
+                                    title="Tidak dapat dihapus: memiliki {{ $user->active_paid_created_projects_count }} proyek aktif yang sudah dibayar lunas dan belum selesai (belum ada fitur refund)">Hapus</button>
+                            @else
+                                <button type="button" class="action-link delete"
+                                    onclick="openDeleteModal(this)"
+                                    data-id="{{ $user->id }}"
+                                    data-name="{{ $user->name }}"
+                                    data-email="{{ $user->email }}"
+                                    data-role="{{ $user->role }}"
+                                    data-created-projects="{{ $user->created_projects_count ?? 0 }}"
+                                    data-joined-projects="{{ $user->joined_projects_count ?? 0 }}"
+                                    data-url="{{ route('pengguna.destroy', $user->id) }}">Hapus</button>
+                            @endif
                         @endif
                     </div>
                 </td>

@@ -312,6 +312,28 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--secondary); out
 .action-link.edit:hover { text-decoration: underline; }
 .action-link.delete { color: #d8000c; }
 .action-link.delete:hover { text-decoration: underline; }
+.action-link.delete.disabled {
+    color: #9aa2cc;
+    opacity: .6;
+    cursor: not-allowed;
+    text-decoration: none;
+}
+.delete-impact-list {
+    text-align: left;
+    font-size: 12.5px;
+    color: #7c2d12;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.delete-impact-list ul {
+    margin: 4px 0 0 18px;
+    padding: 0;
+}
 
 /* ===== PROFILE PREVIEW CARD IN MODAL ===== */
 .profile-modal-wrapper {
@@ -1172,6 +1194,7 @@ a.page-btn:hover {
                         <span class="delete-user-highlight" id="delete_user_name">Nama Pengguna</span>
                         <div style="font-size: 12.5px; color: #8f9bd8; font-weight: 600; margin-top: 4px;" id="delete_user_email">email@example.com</div>
                     </div>
+                    <div id="delete_impact_summary" class="delete-impact-list" style="display: none;"></div>
                     <p style="font-size: 13px; color: #d8000c; font-weight: 600; background: #fdecec; padding: 10px 14px; border-radius: 10px; border: 1px solid #f5b5b5;">
                         Tindakan ini permanen dan seluruh data terkait pengguna tersebut tidak dapat dipulihkan.
                     </p>
@@ -1347,13 +1370,34 @@ a.page-btn:hover {
 
         // ===== MODAL KONFIRMASI HAPUS =====
         function openDeleteModal(button) {
-            const name  = button.getAttribute('data-name') || 'Pengguna';
-            const email = button.getAttribute('data-email') || '';
-            const url   = button.getAttribute('data-url');
+            const name            = button.getAttribute('data-name') || 'Pengguna';
+            const email           = button.getAttribute('data-email') || '';
+            const url             = button.getAttribute('data-url');
+            const createdProjects = parseInt(button.getAttribute('data-created-projects') || '0', 10);
+            const joinedProjects  = parseInt(button.getAttribute('data-joined-projects') || '0', 10);
 
             deleteForm.action = url;
             document.getElementById('delete_user_name').textContent = name;
             document.getElementById('delete_user_email').textContent = email;
+
+            const impactEl = document.getElementById('delete_impact_summary');
+            const items = [];
+            if (createdProjects > 0) {
+                items.push('<strong>' + createdProjects + ' proyek yang dibuat</strong> beserta anggota tim, task, chat, dan transaksinya akan ikut dihapus permanen.');
+            }
+            if (joinedProjects > 0) {
+                items.push('Keanggotaan pada <strong>' + joinedProjects + ' tim proyek</strong> akan dihapus dan task yang ditugaskan padanya akan dialihkan ke Creator proyek.');
+            }
+
+            if (impactEl) {
+                if (items.length > 0) {
+                    impactEl.innerHTML = '<div>Dampak penghapusan:</div><ul>' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>';
+                    impactEl.style.display = 'block';
+                } else {
+                    impactEl.innerHTML = '';
+                    impactEl.style.display = 'none';
+                }
+            }
 
             deleteModal.classList.add('active');
             document.body.style.overflow = 'hidden';
